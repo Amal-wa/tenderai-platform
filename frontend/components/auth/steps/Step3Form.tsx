@@ -72,12 +72,7 @@ export default function Step3Form({
   }
 
   const handleSubmitClick = () => {
-    if (plan === 'entreprise') {
-      // Open mailto for sales inquiry
-      window.location.href = 'mailto:sales@tenderai.tn?subject=Demande%20d\'information%20-%20Plan%20Entreprise'
-    } else {
-      handleSubmit((data: any) => onSubmit(data as Step3Data))()
-    }
+    handleSubmit((data: any) => onSubmit(data as Step3Data))()
   }
 
   return (
@@ -196,7 +191,7 @@ export default function Step3Form({
             disabled={!isValid || isLoading}
             className="flex-1 py-3.5 bg-amber text-white font-semibold rounded-xl hover:bg-amber-light transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
-            {plan === 'entreprise' ? 'Nous contacter' : 'Continuer'}
+            Continuer
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

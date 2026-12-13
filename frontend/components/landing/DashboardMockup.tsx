@@ -64,7 +64,7 @@ export default function DashboardMockup(): JSX.Element {
           </div>
           {/* URL bar */}
           <div className="bg-white border border-cream-border rounded-md px-3 py-1.5 flex items-center justify-center">
-            <span className="text-xs text-gray-500">🔒 app.tenderai.tn</span>
+            <span className="text-xs text-gray-500">🔒 demo.local</span>
           </div>
         </div>
 
