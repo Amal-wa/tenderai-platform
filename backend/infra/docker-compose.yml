@@ -1,7 +1,7 @@
 # Stack de développement TenderAI.
 # Les secrets sont lus depuis backend/infra/.env (modèle : .env.example), généré par
 #   powershell -ExecutionPolicy Bypass -File .\init-env.ps1
-# Les services de données ne sont publiés que sur 127.0.0.1 (jamais sur le réseau local).
+# Tous les ports ne sont publiés que sur 127.0.0.1 (jamais sur le réseau local).
 
 services:
 
@@ -85,7 +85,7 @@ services:
       dockerfile: Dockerfile
     container_name: tenderai-api
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     env_file:
       # Surcharges locales facultatives ; le fichier peut ne pas exister.
       - path: ../services/api-gateway/.env
