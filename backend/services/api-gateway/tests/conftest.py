@@ -1,12 +1,45 @@
+import os
 import pytest
 import sys
 from pathlib import Path
 from uuid import uuid4
 from datetime import datetime, timezone, timedelta
 
+from sqlalchemy.engine import make_url
+
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from app.auth import get_password_hash
+# ------------------------------------------------------------------------------
+# Garde-fou : la fixture setup_test_db ci-dessous SUPPRIME toutes les tables en
+# fin de session. Les tests ne doivent donc jamais viser une autre base que la
+# base de test dédiée. Cette vérification s'exécute AVANT tout import de `app`,
+# car app.database crée sa connexion dès l'import.
+# ------------------------------------------------------------------------------
+TEST_DATABASE_NAME = "tenderai_test"
+
+
+def _assert_test_database() -> None:
+    """Arrête pytest si DATABASE_URL ne cible pas la base `tenderai_test`.
+
+    N'affiche que le nom de la base visée, jamais l'URL (qui contient le mot de passe).
+    """
+    raw_url = os.getenv("DATABASE_URL", "")
+    try:
+        database_name = make_url(raw_url).database if raw_url else None
+    except Exception:
+        database_name = None
+    if database_name != TEST_DATABASE_NAME:
+        pytest.exit(
+            f"Tests refusés : DATABASE_URL doit cibler la base « {TEST_DATABASE_NAME} » "
+            f"(base actuelle : {database_name or 'non définie'}). "
+            "Utilisez scripts/run-tests.ps1.",
+            returncode=2,
+        )
+
+
+_assert_test_database()
+
+from app.auth import get_password_hash  # noqa: E402  (import après le garde-fou)
 from app.models import User, Tenant, Role, AuthSession, APIKey
 from app.database import SessionLocal, Base, engine
 from app.security.api_keys import generate_api_key

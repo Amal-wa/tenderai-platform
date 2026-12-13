@@ -24,7 +24,7 @@ Chemins abrégés : `app/` désigne `backend/services/api-gateway/app/`.
 1. **Navigateur → API** : port 8000, avec des cookies httpOnly et `SameSite=Strict`.
 2. **Scheduler → endpoints internes de l'API** : secret partagé dans l'en-tête `X-Scheduler-Secret`.
 3. **API → PostgreSQL, Redis, MinIO et Vault** : réseau Docker `tenderai_net`, en clair. Ces
-   services sont **aussi publiés sur l'hôte** dans le compose de développement.
+   services sont aussi publiés sur l'hôte, mais **uniquement sur `127.0.0.1`**.
 
 ## Menaces STRIDE
 
@@ -43,7 +43,7 @@ Chemins abrégés : `app/` désigne `backend/services/api-gateway/app/`.
 | **I** | Fuite de secrets TOTP ou de clés API depuis la base | Fernet pour les secrets TOTP ; Argon2id pour les clés API ([`security/api_keys.py`](../backend/services/api-gateway/app/security/api_keys.py)) | La clé Fernet se trouve dans l'environnement |
 | **I** | Lecture cross-origin, clickjacking | CORS en liste blanche (`CORS_ALLOWED_ORIGINS`) ; CSP, `X-Frame-Options: DENY`, `nosniff` (`SecurityHeadersMiddleware`, [`core/middleware.py`](../backend/services/api-gateway/app/core/middleware.py)) | Cookies `Secure` seulement en production |
 | **I** | SSRF via une URL envoyée à l'API | Les corps JSON contenant une URL vers une plage privée sont rejetés (`SSRFGuardMiddleware`) | Seuls les corps JSON sont inspectés |
-| **I** | Accès direct aux services de données | — | PostgreSQL, Redis (sans mot de passe), MinIO et Vault (mode dev) sont publiés sur l'hôte |
+| **I** | Accès direct aux services de données | Ports publiés uniquement sur `127.0.0.1` ; Redis protégé par mot de passe ; secrets générés localement par [`init-env.ps1`](../backend/infra/init-env.ps1) ([`docker-compose.yml`](../backend/infra/docker-compose.yml)) | Accessibles à tout processus local ; Vault en mode dev |
 | **D** | Saturation de l'API | Token bucket Redis (`RateLimitMiddleware`) | Contournée si Redis est indisponible ou en erreur |
 | **D** | Dépôt de fichiers volumineux ou piégés | 50 Mo au maximum ; type MIME vérifié sur le contenu (`python-magic`) : PDF, DOC, DOCX | — |
 | **E** | Action au-delà de son rôle | RBAC à 6 rôles (`RBACMiddleware`, [`core/permissions.py`](../backend/services/api-gateway/app/core/permissions.py)) ; invitations réservées à `admin` et `superadmin` | — |

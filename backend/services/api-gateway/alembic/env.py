@@ -63,7 +63,7 @@ def get_url():
     """
     return os.getenv(
         'DATABASE_URL',
-        'postgresql+psycopg://postgres:***REMOVED***@localhost:5433/tenderaidb'
+        'postgresql+psycopg://postgres@localhost:5433/tenderaidb'
     )
 
 

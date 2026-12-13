@@ -1,3 +1,8 @@
+# Stack de développement TenderAI.
+# Les secrets sont lus depuis backend/infra/.env (modèle : .env.example), généré par
+#   powershell -ExecutionPolicy Bypass -File .\init-env.ps1
+# Les services de données ne sont publiés que sur 127.0.0.1 (jamais sur le réseau local).
+
 services:
 
   tenderai-postgres:
@@ -5,10 +10,10 @@ services:
     container_name: tenderai-postgres
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ***REMOVED***
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Définissez POSTGRES_PASSWORD dans backend/infra/.env (init-env.ps1)}
       POSTGRES_DB: tenderaidb
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -22,13 +27,15 @@ services:
   redis:
     image: redis:7
     container_name: tenderai-redis
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Définissez REDIS_PASSWORD dans backend/infra/.env (init-env.ps1)}
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
-    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    command: sh -c 'exec redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru --requirepass "$$REDIS_PASSWORD"'
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
       interval: 5s
       timeout: 3s
       retries: 3
@@ -36,15 +43,19 @@ services:
       - tenderai_net
 
   minio:
-    image: quay.io/minio/minio:latest
+    # MinIO est archivé depuis avril 2026 et quay.io/minio/minio n'est plus téléchargeable :
+    # image maintenue par Chainguard, épinglée par digest (MinIO RELEASE.2026-12-10T19-06-49Z).
+    # Elle tourne en utilisateur non-root (uid 65532) ; son /data est inscriptible, et Docker
+    # recopie ces permissions dans le volume nommé au premier montage.
+    image: cgr.dev/chainguard/minio@sha256:8f5871e8b468f4495c6c25abd7823e8b41dd8e74eb3c6befc0447a22bcb24ad5
     container_name: tenderai-minio
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: minio
-      MINIO_ROOT_PASSWORD: ***REMOVED***
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Définissez MINIO_ROOT_USER dans backend/infra/.env (init-env.ps1)}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Définissez MINIO_ROOT_PASSWORD dans backend/infra/.env (init-env.ps1)}
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
     volumes:
       - miniodata:/data
     networks:
@@ -53,12 +64,14 @@ services:
   tenderai-vault:
     image: hashicorp/vault:1.20.2
     container_name: tenderai-vault
-    command: server -dev -dev-root-token-id=dev-root-token -dev-listen-address=0.0.0.0:8200
+    # Mode dev (en mémoire) : le token racine est lu depuis l'environnement,
+    # pas passé en argument de ligne de commande.
+    command: server -dev
     environment:
-      VAULT_DEV_ROOT_TOKEN_ID: dev-root-token
+      VAULT_DEV_ROOT_TOKEN_ID: ${VAULT_TOKEN:?Définissez VAULT_TOKEN dans backend/infra/.env (init-env.ps1)}
       VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200
     ports:
-      - "8200:8200"
+      - "127.0.0.1:8200:8200"
     cap_add:
       - IPC_LOCK
     volumes:
@@ -74,11 +87,13 @@ services:
     ports:
       - "8000:8000"
     env_file:
-      - ../services/api-gateway/.env
+      # Surcharges locales facultatives ; le fichier peut ne pas exister.
+      - path: ../services/api-gateway/.env
+        required: false
     environment:
       APP_ENV: ${APP_ENV:-development}
-      DATABASE_URL: ${DATABASE_URL}
-      REDIS_URL: redis://redis:6379/0
+      DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD}@tenderai-postgres:5432/tenderaidb
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
       MINIO_ENDPOINT: minio:9000
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
@@ -87,12 +102,12 @@ services:
       MINIO_PUBLIC_URL: "http://localhost:9000"
       # Paire EdDSA de signature des JWT : jamais en clair ici, lue depuis
       # backend/infra/.env (modèle : backend/infra/.env.example).
-      ED25519_PRIVATE_KEY: ${ED25519_PRIVATE_KEY}
-      ED25519_PUBLIC_KEY: ${ED25519_PUBLIC_KEY}
+      ED25519_PRIVATE_KEY: ${ED25519_PRIVATE_KEY:?Générez la paire Ed25519 dans backend/infra/.env (init-env.ps1)}
+      ED25519_PUBLIC_KEY: ${ED25519_PUBLIC_KEY:?Générez la paire Ed25519 dans backend/infra/.env (init-env.ps1)}
       ED25519_KEY_PATH: /app/keys
       ACCESS_TOKEN_EXPIRE_MINUTES: "15"
       REFRESH_TOKEN_EXPIRE_DAYS: "7"
-      SECRET_ENCRYPTION_KEY: ${SECRET_ENCRYPTION_KEY}
+      SECRET_ENCRYPTION_KEY: ${SECRET_ENCRYPTION_KEY:?Définissez SECRET_ENCRYPTION_KEY dans backend/infra/.env (init-env.ps1)}
       VAULT_ADDR: http://tenderai-vault:8200
       VAULT_TOKEN: ${VAULT_TOKEN}
       VAULT_NAMESPACE: ""
@@ -105,11 +120,11 @@ services:
       TRUSTED_PROXIES: "127.0.0.1,::1,172.17.0.1"
       SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
       SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_USER: ${SMTP_USER}
-      SMTP_PASSWORD: ${SMTP_PASSWORD}
-      SMTP_FROM: ${SMTP_FROM}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
       SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
-      SCHEDULER_SECRET: ${SCHEDULER_SECRET}
+      SCHEDULER_SECRET: ${SCHEDULER_SECRET:?Définissez SCHEDULER_SECRET dans backend/infra/.env (init-env.ps1)}
     depends_on:
       tenderai-postgres:
         condition: service_healthy
@@ -128,7 +143,7 @@ services:
     build: ../services/scheduler
     container_name: tenderai-scheduler
     environment:
-      DATABASE_URL: ${DATABASE_URL}
+      DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD}@tenderai-postgres:5432/tenderaidb
       API_GATEWAY_URL: http://tenderai-api:8000
       SECRET_ENCRYPTION_KEY: ${SECRET_ENCRYPTION_KEY}
       SCHEDULER_SECRET: ${SCHEDULER_SECRET}

@@ -24,11 +24,11 @@ from app.models import Base
 DATABASE_URL = os.getenv(
     "DATABASE_URL",  # Variable d'environnement (production/docker)
     # Valeur par défaut pour développement local ⬇
-    "postgresql+psycopg://app_role:***REMOVED***@tenderai-postgres:5432/tenderai_db"
+    "postgresql+psycopg://app_role@tenderai-postgres:5432/tenderai_db"
     #  Format : postgresql+psycopg://username:password@host:port/database_name
+    #  (aucun mot de passe par défaut : fournissez DATABASE_URL)
     # - postgresql+psycopg : Driver PostgreSQL (psycopg3, moderne)
     # - app_role : User PostgreSQL
-    # - ***REMOVED*** : Password
     # - tenderai-postgres : Hostname (service Docker ou localhost)
     # - 5432 : Port PostgreSQL par défaut
     # - tenderai_db : Nom de la base de données

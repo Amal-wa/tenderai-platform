@@ -1,0 +1,19 @@
+# Fins de ligne : LF dans le dépôt ET dans la copie de travail, quel que soit
+# core.autocrlf. Cela supprime les avertissements « LF will be replaced by CRLF »
+# sous Windows et garde les scripts shell exécutables dans les conteneurs Linux.
+* text=auto eol=lf
+
+# Scripts Windows : CRLF.
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binaires : jamais de conversion.
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.pdf   binary
+*.woff  binary
+*.woff2 binary

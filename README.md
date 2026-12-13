@@ -72,22 +72,25 @@ Prérequis : Docker Desktop, Git, Node.js 20 ou plus récent (pour le frontend).
 ```powershell
 git clone https://github.com/Amal-wa/tenderai-platform.git
 cd tenderai-platform\backend\infra
-Copy-Item .env.example .env
-```
-
-Ensuite, remplissez `backend/infra/.env` en suivant les commentaires de `.env.example`, qui
-expliquent comment générer les clés en PowerShell. Lancez ensuite les services :
-
-```powershell
+powershell -ExecutionPolicy Bypass -File .\init-env.ps1
 docker compose up -d
 docker compose ps
 ```
 
+[`init-env.ps1`](backend/infra/init-env.ps1) crée `backend/infra/.env` à partir de
+[`.env.example`](backend/infra/.env.example) :
+- il génère chaque secret manquant (mots de passe, clé Fernet, paire Ed25519) avec un générateur
+  aléatoire cryptographique ;
+- il n'écrase jamais une valeur existante et n'affiche aucun secret ;
+- s'il manque une variable, `docker compose` s'arrête avec un message qui la nomme.
+
 | Service | URL locale |
 |---|---|
 | API (Swagger, hors production) | http://localhost:8000/api/docs |
-| Console MinIO | http://localhost:9001 |
-| Vault (mode dev) | http://localhost:8200 |
+| Console MinIO | http://127.0.0.1:9001 |
+| Vault (mode dev) | http://127.0.0.1:8200 |
+
+PostgreSQL (port 5433), Redis (6379), MinIO et Vault ne sont publiés que sur `127.0.0.1`.
 
 Les migrations Alembic s'exécutent au démarrage du conteneur `api-gateway`.
 
@@ -107,13 +110,25 @@ Le frontend est alors servi sur http://localhost:3000.
 
 Les tests backend utilisent une vraie base PostgreSQL : la fixture de
 [`tests/conftest.py`](backend/services/api-gateway/tests/conftest.py) crée les tables au début de la
-session, puis **les supprime toutes** à la fin. Ne les lancez jamais contre la base de développement.
+session, puis **les supprime toutes** à la fin. Ils ne tournent donc que sur une base dédiée :
+
+- **Garde-fou** : `conftest.py` arrête pytest, avant tout import de l'application, si
+  `DATABASE_URL` ne cible pas la base `tenderai_test`.
+- **Lanceur** : [`scripts/run-tests.ps1`](backend/services/api-gateway/scripts/run-tests.ps1)
+  - crée `tenderai_test`, avec l'extension `vector`, si elle n'existe pas ;
+  - lance pytest dans un conteneur Linux jetable, construit à partir de l'image de l'API. Ce
+    conteneur reprend l'environnement du compose, avec seulement la base remplacée par
+    `tenderai_test` ;
+  - garde les secrets à l'intérieur du conteneur.
+
+Stack démarrée, depuis la racine du dépôt :
 
 ```powershell
-cd backend\services\api-gateway
-poetry install
-poetry run pytest
+powershell -ExecutionPolicy Bypass -File backend\services\api-gateway\scripts\run-tests.ps1
 ```
+
+Les tests ne se lancent pas directement sous Windows : `python-magic` reste bloqué à l'import, faute
+de `libmagic`.
 
 Frontend, depuis `frontend/` :
 
@@ -130,7 +145,7 @@ npm run build
 |---|---|
 | Frontend | Next.js 14 (App Router), React 18, TypeScript 5, Tailwind CSS 3, React Hook Form + Zod, Axios |
 | API | Python 3.11, FastAPI 0.115, SQLAlchemy 2, Alembic (14 migrations), PyJWT, `argon2-cffi`, `cryptography`, `pyotp` |
-| Données | PostgreSQL 15 (image `pgvector/pgvector`), Redis 7, MinIO |
+| Données | PostgreSQL 15 (image `pgvector/pgvector`), Redis 7, MinIO : image `cgr.dev/chainguard/minio` épinglée par digest, car le projet MinIO est archivé depuis avril 2026 |
 | Secrets | Variables d'environnement par défaut ; HashiCorp Vault 1.20 (mode dev) si `USE_VAULT=true` |
 | Tâches planifiées | APScheduler : rotation des clés EdDSA (02:00 UTC), nettoyage des sessions (toutes les heures), envoi des e-mails (toutes les 30 s) |
 | Conteneurs | Docker Compose ([`backend/infra/docker-compose.yml`](backend/infra/docker-compose.yml)) |
@@ -160,8 +175,15 @@ backend/services/scheduler/       Service APScheduler qui appelle les endpoints 
 - **Le contexte RLS est posé avec `SET`, pas `SET LOCAL`** ([`app/database.py`](backend/services/api-gateway/app/database.py)).
   Sa portée est donc la connexion entière, et non la seule transaction.
 - **La limitation de débit s'arrête si Redis est indisponible** : les requêtes passent alors sans limite.
-- **Configuration de développement uniquement** : Vault en mode dev, `VAULT_SKIP_VERIFY=true`,
-  Redis sans mot de passe, identifiants PostgreSQL et MinIO de développement dans le compose.
+- **Configuration de développement uniquement** : Vault en mode dev, `VAULT_SKIP_VERIFY=true`. Les
+  secrets sont générés localement dans `backend/infra/.env`, et non stockés dans le dépôt.
+- **MinIO est archivé depuis avril 2026** et `quay.io/minio/minio` n'est plus téléchargeable. Le
+  compose utilise donc l'image maintenue par Chainguard, épinglée par digest. Ses mises à jour se
+  font à la main, en changeant ce digest.
+- **Les tests backend échouent à la création du schéma de test** : dans 9 modèles SQLAlchemy, les
+  valeurs par défaut JSONB sont écrites en chaîne (`server_default="'{}'::jsonb"`) au lieu de
+  `sa.text(...)`. `Base.metadata.create_all()` les met donc deux fois entre guillemets. Les
+  migrations Alembic, elles, ne sont pas touchées.
 - **Le choix d'offre est enregistré sur l'organisation sans effet** : aucune facturation, aucune limite.
 - **`app/main.py` est monolithique** (environ 4 600 lignes).
 - **Couverture de tests partielle** : les tests backend exigent une base PostgreSQL active, le
