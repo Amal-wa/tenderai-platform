@@ -385,24 +385,7 @@ function AcceptInvitationInner(): JSX.Element {
                 htmlFor="acceptTerms"
                 className="text-sm text-gray-700 cursor-pointer"
               >
-                J'accepte les{' '}
-                <a
-                  href="/terms"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-amber hover:underline font-medium"
-                >
-                  conditions d'utilisation
-                </a>{' '}
-                et la{' '}
-                <a
-                  href="/privacy"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-amber hover:underline font-medium"
-                >
-                  politique de confidentialité
-                </a>
+                Projet académique : n&apos;utilisez pas de données réelles
               </label>
             </div>
             {errors.acceptTerms && (

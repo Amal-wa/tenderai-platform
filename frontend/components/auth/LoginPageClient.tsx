@@ -125,10 +125,7 @@ export default function LoginPageClient() {
             <h2 className="font-heading text-3xl font-bold text-white leading-tight mb-4">
               Gérez vos appels d&apos;offres
               <br />
-              avec{' '}
-              <span className="text-[#C4962A] italic">l&apos;intelligence</span>
-              <br />
-              qu&apos;ils méritent
+              <span className="text-[#C4962A] italic">en équipe, en sécurité</span>
             </h2>
             <p className="text-white/60 text-sm leading-relaxed">
               Projet académique de gestion sécurisée des appels d&apos;offres.

@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, Loader2, Check } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react'
 import { RegisterFormData } from '@/lib/validations/register'
 
 interface Step4ConfirmProps {
@@ -12,10 +12,10 @@ interface Step4ConfirmProps {
   isLoading?: boolean
 }
 
-const PLANS: Record<string, { title: string; price: string }> = {
-  fondements: { title: 'Fondements', price: 'À partir de 60 TND/mois' },
-  avancee: { title: 'Version avancée', price: 'À partir de 290 TND/mois' },
-  entreprise: { title: 'Entreprise', price: 'Sur devis' },
+const PLANS: Record<string, { title: string }> = {
+  fondements: { title: 'Fondements' },
+  avancee: { title: 'Version avancée' },
+  entreprise: { title: 'Entreprise' },
 }
 
 export default function Step4Confirm({
@@ -36,23 +36,6 @@ export default function Step4Confirm({
       transition={{ duration: 0.3 }}
     >
       <h1 className="text-2xl font-bold text-navy mb-6">Vérification</h1>
-
-      {/* Trial banner */}
-      <div className="flex items-start gap-3 p-4 bg-success/10 border border-success/20 rounded-lg mb-6">
-        <Check className="w-5 h-5 text-success flex-shrink-0 mt-0.5" />
-        <div>
-          <p className="text-sm text-success font-semibold">
-            14 jours gratuits — aucune carte débitée
-          </p>
-          <p className="text-xs text-success/80">
-            Avant le {new Date(Date.now() + 14 * 86400000).toLocaleDateString('fr-FR', {
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric',
-            })}
-          </p>
-        </div>
-      </div>
 
       {/* Summary cards */}
       <div className="space-y-3 mb-6">
@@ -107,7 +90,7 @@ export default function Step4Confirm({
           </div>
           <div className="text-sm font-semibold text-navy">{planData.title}</div>
           <div className="text-xs text-muted">
-            {planData.price} · 14 jours gratuits
+            Offre de démonstration — toutes les fonctions disponibles
           </div>
         </div>
       </div>

@@ -1,293 +1,178 @@
 # TenderAI
 
-> Plateforme B2B SaaS d'analyse intelligente des appels d'offres publics
+> **Projet académique — Sup'Com.** Démonstrateur, pas un produit commercial : il n'a ni clients ni certification.
 
-TenderAI automatise l'analyse de conformité, l'évaluation des risques et la génération de recommandations structurées à partir de documents d'appels d'offres. Conçue pour les équipes qui répondent à des marchés publics, elle réduit le temps d'analyse de plusieurs jours à quelques heures.
-
----
-
-## Fonctionnalités principales
-
-- **Analyse de conformité** — vérification automatique des exigences administratives et techniques
-- **Scoring de risque** — évaluation multicritères des risques contractuels
-- **Gestion multi-tenant** — isolation complète des données par organisation via RLS PostgreSQL
-- **Journal d'audit immuable** — traçabilité SHA-256 append-only de toutes les actions
-- **Authentification renforcée** — JWT EdDSA Ed25519 + TOTP 2FA obligatoire + RBAC 6 rôles
+TenderAI est un espace de travail pour les équipes qui répondent aux appels d'offres publics : chaque
+organisation y gère ses membres, ses rôles et ses documents. Le projet sert surtout à mettre en
+œuvre une chaîne d'authentification et d'isolation des données sérieuse : JWT EdDSA, 2FA TOTP,
+RBAC, RLS PostgreSQL et journal d'audit chaîné par hash. L'analyse IA des dossiers est prévue
+mais **pas encore implémentée** (voir [Limites connues](#limites-connues)).
 
 ---
 
-## Stack technique
+## Problème adressé
 
-### Frontend
-| Technologie | Usage |
-|---|---|
-| Next.js 14 + TypeScript 5 | App Router, RSC, SSR |
-| React 18 | Composants, Context, Hooks |
-| Tailwind CSS 3 | Styles |
-| Framer Motion | Animations |
-| Axios | Client HTTP centralisé (`lib/api.ts`) |
-| React Hook Form + Zod | Formulaires et validation |
+Répondre à un appel d'offres mobilise plusieurs personnes autour de documents sensibles (offres
+techniques, prix, pièces administratives). Il faut donc :
 
-### Backend
-| Technologie | Usage |
-|---|---|
-| FastAPI 0.115 + Python 3.11 | API REST asynchrone (ASGI) |
-| PostgreSQL 15 + pgvector | Stockage relationnel, RLS, recherche vectorielle HNSW 1024-dim |
-| Redis 7 | Rate limiting, sessions, cache |
-| MinIO (S3-compatible) | Stockage de documents avec isolation par tenant |
-| APScheduler 3.10 | Jobs planifiés (rotation clés, cleanup, emails) |
-| Alembic 1.12 | Migrations de base de données |
+- isoler les données de chaque organisation ;
+- donner à chaque membre des droits adaptés à son rôle ;
+- protéger les comptes au-delà du mot de passe ;
+- garder une trace vérifiable des actions sensibles.
 
-### Sécurité & Auth
-| Composant | Implémentation |
-|---|---|
-| JWT | EdDSA Ed25519 — NSA Suite B |
-| Mots de passe | Argon2id (OWASP) |
-| 2FA | TOTP RFC 6238 — obligatoire |
-| Secrets | HashiCorp Vault 1.20 |
-| Cookies | httpOnly + Secure + SameSite=Strict |
-| Multi-tenancy | RLS PostgreSQL — isolation kernel-level |
-
-### Observabilité
-| Outil | Usage |
-|---|---|
-| Sentry | Error tracking + performance |
+TenderAI implémente ce socle. L'analyse automatique des dossiers viendra ensuite.
 
 ---
 
 ## Architecture
 
+```mermaid
+flowchart LR
+    U[Navigateur] --> F["Frontend<br/>Next.js 14 · :3000"]
+    F -->|"REST · cookies httpOnly"| A["API<br/>FastAPI · :8000"]
+    A --> P[("PostgreSQL 15<br/>pgvector · politiques RLS")]
+    A --> R[("Redis 7<br/>rate limiting · idempotence")]
+    A --> M[("MinIO<br/>documents par organisation")]
+    A -.->|"si USE_VAULT=true"| V["Vault 1.20<br/>mode dev"]
+    S["Scheduler<br/>APScheduler"] -->|"en-tête X-Scheduler-Secret"| A
 ```
-┌─────────────────────────────────────────────┐
-│           Next.js 14 (Frontend)             │
-│   Axios · httpOnly cookies · Tailwind CSS   │
-└──────────────────┬──────────────────────────┘
-                   │ HTTPS / REST
-┌──────────────────▼──────────────────────────┐
-│         FastAPI 0.115 — Port 8000           │
-│                                             │
-│  Middleware stack (10 couches) :            │
-│  RequestId → Logging → JWT → Tenant →       │
-│  RLS → RateLimit → Idempotency →            │
-│  SSRF → CORS → SecurityHeaders              │
-│                                             │
-│  47 endpoints · RBAC 6 rôles                │
-└────┬──────────┬──────────┬──────────┬───────┘
-     │          │          │          │
-┌────▼───┐ ┌───▼───┐ ┌────▼───┐ ┌───▼────┐
-│  PG 15 │ │Redis 7│ │ MinIO  │ │ Vault  │
-│pgvector│ │ Cache │ │  Docs  │ │Secrets │
-│  RLS   │ │RL·Sess│ │tenants/│ │EdDSA   │
-└────────┘ └───────┘ └────────┘ └────────┘
-                   │
-┌──────────────────▼──────────────────────────┐
-│         APScheduler (service séparé)        │
-│  Key rotation · Session cleanup · Emails    │
-└─────────────────────────────────────────────┘
-```
+
+Chaque requête traverse cette pile de middlewares, déclarée dans
+[`app/main.py`](backend/services/api-gateway/app/main.py) et implémentée dans
+[`app/core/middleware.py`](backend/services/api-gateway/app/core/middleware.py) (ordre d'exécution) :
+
+`RequestId → Logging → SSRFGuard → Idempotency → RateLimit → TenantContext → JWTAuth → RBAC → CORS → SecurityHeaders`
 
 ---
 
-## Middleware stack
+## Fonctions de sécurité
 
-Le pipeline de sécurité traite chaque requête HTTP à travers 10 couches dans cet ordre :
-
-| # | Middleware | Rôle |
+| Fonction | Implémentation | Code |
 |---|---|---|
-| 1 | `RequestIdMiddleware` | UUID v4 par requête — distributed tracing |
-| 2 | `LoggingMiddleware` | Logs JSON structurés — ELK compatible |
-| 3 | `JWTAuthMiddleware` | Validation signature EdDSA + révocation JTI |
-| 4 | `TenantContextMiddleware` | Extraction tenant depuis JWT |
-| 5 | `RLSBindMiddleware` | `SET LOCAL app.current_tenant` — isolation DB |
-| 6 | `ErrorHandlerMiddleware` | Normalisation erreurs, masquage stack traces |
-| 7 | `RateLimitMiddleware` | Token Bucket via Redis — 100/min auth, 10/min anon |
-| 8 | `IdempotencyMiddleware` | Idempotency-Key + cache Redis 24h |
-| 9 | `APIKeyMiddleware` | Validation clés API pour intégrations tierces |
-| 10 | `SSRFGuardMiddleware` | Blocage RFC 1918/4193/3927 |
+| Signature des JWT | EdDSA (Ed25519) ; clés publiques exposées en JWKS (`/.well-known/jwks.json`) ; rotation planifiée chaque nuit par le scheduler | [`app/auth.py`](backend/services/api-gateway/app/auth.py), [`security/auth/jwt_handler.py`](backend/services/api-gateway/app/security/auth/jwt_handler.py), [`security/auth/key_manager.py`](backend/services/api-gateway/app/security/auth/key_manager.py), [`routers/auth_jwks.py`](backend/services/api-gateway/app/routers/auth_jwks.py) |
+| Révocation des jetons | Le `jti` de chaque JWT est vérifié contre les sessions non révoquées ; l'utilisateur peut lister et révoquer ses sessions | [`JWTAuthMiddleware`](backend/services/api-gateway/app/core/middleware.py), [`models/auth_session.py`](backend/services/api-gateway/app/models/auth_session.py) |
+| Mots de passe | Argon2id (`argon2-cffi`) avec re-hachage si les paramètres changent | [`app/auth.py`](backend/services/api-gateway/app/auth.py) |
+| 2FA TOTP | Secret TOTP chiffré avec Fernet (`SECRET_ENCRYPTION_KEY`) ; codes de secours hachés en Argon2id | [`routers/totp.py`](backend/services/api-gateway/app/routers/totp.py), [`security/totp.py`](backend/services/api-gateway/app/security/totp.py) |
+| Cookies de session | `httponly=True`, `samesite="strict"`, `secure` en production | [`security/cookies.py`](backend/services/api-gateway/app/security/cookies.py) |
+| RBAC | 6 rôles (`superadmin`, `admin`, `manager`, `analyst`, `contributor`, `viewer`) et leurs permissions | [`core/permissions.py`](backend/services/api-gateway/app/core/permissions.py), [`core/dependencies.py`](backend/services/api-gateway/app/core/dependencies.py) |
+| Isolation par organisation | Filtrage par `tenant_id` dans l'API, et politiques RLS PostgreSQL sur `app.current_tenant` (voir les limites) | [`migrations 0001`](backend/services/api-gateway/alembic/versions/0001_init_multitenant.py), [`app/database.py`](backend/services/api-gateway/app/database.py) |
+| Journal d'audit | Chaque entrée contient le hash SHA-256 de l'entrée précédente | [`app/audit_service.py`](backend/services/api-gateway/app/audit_service.py) |
+| Clés API | Clé générée côté serveur, seule son empreinte Argon2id est stockée ; révocables | [`security/api_keys.py`](backend/services/api-gateway/app/security/api_keys.py), [`routers/api_keys.py`](backend/services/api-gateway/app/routers/api_keys.py) |
+| Limitation de débit | Token bucket dans Redis (script Lua) : 100 req/min authentifié, 10 req/min anonyme (300 et 60 en développement) | [`RateLimitMiddleware`](backend/services/api-gateway/app/core/middleware.py) |
+| Garde SSRF | Rejette les corps JSON (POST/PUT/PATCH) contenant des URL vers des plages privées (RFC 1918, 4193, 3927, loopback) | [`SSRFGuardMiddleware`](backend/services/api-gateway/app/core/middleware.py) |
+| En-têtes HTTP | CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` ; HSTS en production | [`SecurityHeadersMiddleware`](backend/services/api-gateway/app/core/middleware.py) |
+| Documents | Stockage MinIO sous un préfixe par organisation (`raw/{tenant_id}/…`) ; dépôt journalisé dans l'audit | [`app/storage.py`](backend/services/api-gateway/app/storage.py) |
 
 ---
 
-## Prérequis
+## Démarrage rapide (Windows · PowerShell · Docker)
 
-- Docker Desktop 4.x+
-- Docker Compose v2+
-- Node.js 20+ (développement frontend)
-- Python 3.11+ (développement backend)
+Prérequis : Docker Desktop, Git, Node.js 20 ou plus récent (pour le frontend).
 
----
+```powershell
+git clone https://github.com/Amal-wa/tenderai-platform.git
+cd tenderai-platform\backend\infra
+Copy-Item .env.example .env
+```
 
-## Installation
+Ensuite, remplissez `backend/infra/.env` en suivant les commentaires de `.env.example`, qui
+expliquent comment générer les clés en PowerShell. Lancez ensuite les services :
 
-```bash
-# Cloner le dépôt
-git clone https://github.com/<org>/tenderai.git
-cd tenderai
-
-# Copier les variables d'environnement
-cp services/api-gateway/.env.example services/api-gateway/.env
-
-# Éditer les variables obligatoires
-# DATABASE_URL, SECRET_ENCRYPTION_KEY, SCHEDULER_SECRET, SMTP_*
-
-# Démarrer tous les services
-cd backend/infra
+```powershell
 docker compose up -d
-
-# Vérifier que tout est healthy
 docker compose ps
 ```
 
-Les migrations Alembic s'exécutent automatiquement au démarrage du container `api-gateway`.
-
----
-
-## Variables d'environnement
-
-| Variable | Description | Obligatoire |
-|---|---|---|
-| `DATABASE_URL` | URL PostgreSQL | Oui |
-| `REDIS_URL` | URL Redis | Oui |
-| `SECRET_ENCRYPTION_KEY` | Clé Fernet pour chiffrement TOTP | Oui |
-| `SCHEDULER_SECRET` | Secret pour les endpoints internes du scheduler | Oui |
-| `FRONTEND_URL` | URL du frontend (défaut: `http://localhost:3000`) | Non |
-| `SMTP_HOST` | Serveur SMTP pour les emails | Oui |
-| `SMTP_USER` | Utilisateur SMTP | Oui |
-| `SMTP_PASSWORD` | Mot de passe SMTP | Oui |
-| `SENTRY_DSN` | DSN Sentry (optionnel en dev) | Non |
-| `USE_VAULT` | Activer HashiCorp Vault (`true`/`false`) | Non |
-| `VAULT_ADDR` | URL du serveur Vault | Si USE_VAULT=true |
-| `VAULT_TOKEN` | Token Vault | Si USE_VAULT=true |
-
----
-
-## Structure du projet
-
-```
-tenderai/
-├── frontend/                    # Next.js 14 App Router
-│   ├── app/                     # Pages et layouts
-│   │   ├── dashboard/           # Admin, user, analyse, audit
-│   │   └── (auth)/              # Login, register, 2FA, invite
-│   ├── components/              # Composants réutilisables
-│   ├── hooks/                   # Custom hooks (useAuth, useAudit...)
-│   ├── lib/
-│   │   ├── api.ts               # Instance Axios centralisée + intercepteurs
-│   │   └── validators/          # Schémas Zod partagés
-│   ├── contexts/                # AuthContext
-│   └── types/                   # Types TypeScript
-│
-├── backend/
-│   ├── infra/
-│   │   └── docker-compose.yml   # Orchestration dev
-│   └── services/
-│       ├── api-gateway/         # FastAPI — service principal
-│       │   ├── app/
-│       │   │   ├── main.py      # 47 endpoints
-│       │   │   ├── core/
-│       │   │   │   ├── middleware.py    # 10 couches middleware
-│       │   │   │   ├── dependencies.py # Dépendances FastAPI
-│       │   │   │   └── permissions.py  # RBAC 6 rôles / 14 permissions
-│       │   │   ├── routers/     # api_keys, totp, analyse, auth_jwks
-│       │   │   ├── models/      # SQLAlchemy — 13 migrations
-│       │   │   ├── security/    # JWT, Argon2id, Vault
-│       │   │   ├── services/    # Email, invitation, password reset
-│       │   │   └── audit_service.py  # Hash chain SHA-256
-│       │   └── alembic/versions/     # 13 migrations
-│       └── scheduler/           # APScheduler — service séparé
-│           ├── main.py
-│           └── jobs.py          # Rotation clés, cleanup, emails
-```
-
----
-
-## Sécurité
-
-TenderAI a été conçu avec une approche Zero-Trust et répond aux exigences suivantes :
-
-- **OWASP Top 10 2021** — A01 à A08 couverts
-- **RGPD Art. 30** — Audit logs immuables avec rétention configurable
-- **RGPD Art. 32** — Chiffrement au repos et en transit
-- **ISO 27001:2022** — A.8.2 RBAC + MFA, A.8.3 RLS, A.8.24 EdDSA
-- **Multi-tenancy** — 7 couches d'isolation (DB kernel, application, API, cache, storage, queue, audit)
-
-### Flux d'authentification
-
-```
-Login → JWT EdDSA (15min) + Refresh (30j) → 2FA TOTP obligatoire
-     → httpOnly cookies → RLS automatique sur toutes les requêtes DB
-```
-
----
-
-## RBAC — Rôles et permissions
-
-| Rôle | Description |
+| Service | URL locale |
 |---|---|
-| `superadmin` | Accès total, propriétaire de l'organisation |
-| `admin` | Administration complète |
-| `manager` | Gestion documents, utilisateurs, propositions |
-| `analyst` | Lecture, analyse, génération de rapports |
-| `contributor` | Création et modification de documents |
-| `viewer` | Lecture seule |
+| API (Swagger, hors production) | http://localhost:8000/api/docs |
+| Console MinIO | http://localhost:9001 |
+| Vault (mode dev) | http://localhost:8200 |
 
----
+Les migrations Alembic s'exécutent au démarrage du conteneur `api-gateway`.
 
-## Jobs planifiés
+Frontend, depuis la racine du dépôt :
 
-| Job | Fréquence | Description |
-|---|---|---|
-| Rotation clés EdDSA | Quotidien 2h UTC | Renouvellement via Vault |
-| Cleanup sessions | Toutes les heures | Suppression sessions expirées |
-| Traitement emails | Toutes les 30s | Batch SMTP avec retry exponentiel |
-
----
-
-## Développement
-
-```bash
-# Frontend
+```powershell
 cd frontend
-npm install
-npm run dev          # http://localhost:3000
-
-# Backend (sans Docker)
-cd services/api-gateway
-poetry install
-poetry run alembic upgrade head
-poetry run uvicorn app.main:app --reload --port 8000
-
-# Scheduler
-cd services/scheduler
-poetry run python main.py
+npm ci
+npm run dev
 ```
 
-### Conventions
-
-- **Branching** : `main → dev → feature/*` avec PR obligatoire
-- **Commits** : `type(scope): description` — pas d'emoji
-- **Python** : type hints complets, ruff, pas de `type: ignore` sans justification
-- **TypeScript** : pas de `any`, pas de `@ts-ignore`, types dans `types/`
-- **HTTP** : toujours `lib/api.ts` — jamais d'import axios direct
-- **Erreurs** : toujours `extractErrorMessage()` — jamais `error.message` brut
+Le frontend est alors servi sur http://localhost:3000.
 
 ---
 
-## Statut du projet
+## Tests
 
-| Composant | Statut |
+Les tests backend utilisent une vraie base PostgreSQL : la fixture de
+[`tests/conftest.py`](backend/services/api-gateway/tests/conftest.py) crée les tables au début de la
+session, puis **les supprime toutes** à la fin. Ne les lancez jamais contre la base de développement.
+
+```powershell
+cd backend\services\api-gateway
+poetry install
+poetry run pytest
+```
+
+Frontend, depuis `frontend/` :
+
+```powershell
+npx tsc --noEmit
+npm run build
+```
+
+---
+
+## Stack technique
+
+| Couche | Technologies |
 |---|---|
-| Auth & JWT | Production-ready |
-| Middleware stack (10 couches) | Implémenté |
-| Multi-tenancy & RLS | Stable |
-| Journal d'audit | Opérationnel |
-| Analyse IA (RAG) | Planifié |
-| OCR multilingue | Planifié |
-| Prometheus + Grafana | Planifié |
-| Kubernetes | Planifié |
+| Frontend | Next.js 14 (App Router), React 18, TypeScript 5, Tailwind CSS 3, React Hook Form + Zod, Axios |
+| API | Python 3.11, FastAPI 0.115, SQLAlchemy 2, Alembic (14 migrations), PyJWT, `argon2-cffi`, `cryptography`, `pyotp` |
+| Données | PostgreSQL 15 (image `pgvector/pgvector`), Redis 7, MinIO |
+| Secrets | Variables d'environnement par défaut ; HashiCorp Vault 1.20 (mode dev) si `USE_VAULT=true` |
+| Tâches planifiées | APScheduler : rotation des clés EdDSA (02:00 UTC), nettoyage des sessions (toutes les heures), envoi des e-mails (toutes les 30 s) |
+| Conteneurs | Docker Compose ([`backend/infra/docker-compose.yml`](backend/infra/docker-compose.yml)) |
 
 ---
 
-## Licence
+## Structure du dépôt
 
-Propriétaire — usage interne uniquement.  
-© 2026 TenderAI — Tous droits réservés.
+```
+frontend/                         Next.js : pages (app/), composants, hooks, client API (lib/api.ts)
+backend/infra/docker-compose.yml  PostgreSQL, Redis, MinIO, Vault, API, scheduler
+backend/services/api-gateway/     API FastAPI : app/, alembic/versions/, tests/
+backend/services/scheduler/       Service APScheduler qui appelle les endpoints internes de l'API
+```
+
+---
+
+## Limites connues
+
+- **L'analyse IA n'est pas implémentée.** `POST /api/v1/analyse/run` renvoie un résultat fictif
+  (« Analyse en cours de développement ») et l'export PDF répond `501 Not Implemented`
+  ([`routers/analyse.py`](backend/services/api-gateway/app/routers/analyse.py)).
+- **RLS ne protège que si l'API se connecte avec un rôle restreint.** Les politiques ne s'appliquent
+  ni à un superutilisateur ni au propriétaire des tables, car celles-ci ne sont pas en
+  `FORCE ROW LEVEL SECURITY`. Aucune migration ne crée de rôle de connexion dédié. Avec le compte
+  `postgres`, l'isolation repose uniquement sur le filtrage par `tenant_id` dans l'API.
+- **Le contexte RLS est posé avec `SET`, pas `SET LOCAL`** ([`app/database.py`](backend/services/api-gateway/app/database.py)).
+  Sa portée est donc la connexion entière, et non la seule transaction.
+- **La limitation de débit s'arrête si Redis est indisponible** : les requêtes passent alors sans limite.
+- **Configuration de développement uniquement** : Vault en mode dev, `VAULT_SKIP_VERIFY=true`,
+  Redis sans mot de passe, identifiants PostgreSQL et MinIO de développement dans le compose.
+- **Le choix d'offre est enregistré sur l'organisation sans effet** : aucune facturation, aucune limite.
+- **`app/main.py` est monolithique** (environ 4 600 lignes).
+- **Couverture de tests partielle** : les tests backend exigent une base PostgreSQL active, le
+  frontend n'a pas de lanceur de tests, et il n'y a pas d'intégration continue.
+
+---
+
+## Contexte
+
+Projet académique réalisé à Sup'Com.
+
+## Auteur
+
+**Amel Ben Khalifa** — [github.com/Amal-wa](https://github.com/Amal-wa)

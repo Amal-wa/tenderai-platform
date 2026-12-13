@@ -109,7 +109,7 @@ export default function FeaturesSection(): JSX.Element {
             index={1}
             icon={<ShieldCheck className="w-5 h-5 text-emerald-600" />}
             title="Isolation par organisation"
-            description="Row-Level Security PostgreSQL : chaque organisation ne voit que ses propres données."
+            description="Filtrage par organisation dans l'API + politiques RLS PostgreSQL."
             iconBg="bg-emerald-100"
           />
           <HighlightCard

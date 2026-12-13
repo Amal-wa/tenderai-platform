@@ -325,14 +325,7 @@ export default function Step1Form({
             className="mt-1 accent-amber"
           />
           <span className="text-xs text-muted">
-            J'accepte les{' '}
-            <Link href="/terms" className="text-amber hover:underline">
-              Conditions d'utilisation
-            </Link>
-            {' '}et la{' '}
-            <Link href="/privacy" className="text-amber hover:underline">
-              Politique de confidentialité
-            </Link>
+            Projet académique : n&apos;utilisez pas de données réelles
           </span>
         </label>
         {errors.acceptTerms && (

@@ -3,7 +3,7 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { step3Schema, type Step3Data } from '@/lib/validations/register'
 
 interface Step3FormProps {
@@ -16,9 +16,6 @@ interface Step3FormProps {
 interface Plan {
   id: 'fondements' | 'avancee' | 'entreprise'
   title: string
-  priceMonthly: number | string
-  priceAnnual: number | string
-  description: string
   features: string[]
   recommended?: boolean
 }
@@ -27,38 +24,18 @@ const PLANS: Plan[] = [
   {
     id: 'fondements',
     title: 'Fondements',
-    priceMonthly: 60,
-    priceAnnual: 576,
-    description: 'Volume limité · jusqu\'à 5 utilisateurs',
-    features: [
-      'Ingestion PDF/Word/Excel',
-      'IA de rédaction + templates',
-      'RBAC + MFA',
-    ],
+    features: ['Offre de démonstration — toutes les fonctions disponibles'],
   },
   {
     id: 'avancee',
     title: 'Version avancée',
-    priceMonthly: 290,
-    priceAnnual: 2784,
-    description: 'Équipes centralisées · AOs multiples',
-    features: [
-      'Matrice de conformité auditée',
-      'Agent proactif + alertes',
-    ],
+    features: ['Offre de démonstration — toutes les fonctions disponibles'],
     recommended: true,
   },
   {
     id: 'entreprise',
     title: 'Entreprise',
-    priceMonthly: 'Sur devis',
-    priceAnnual: 'Sur devis',
-    description: 'Groupes multi-filiales · TUNEPS/GCC',
-    features: [
-      'Pack souveraineté VPC/KMS',
-      'Simulation Monte-Carlo',
-      'Support 24/7 + SLA',
-    ],
+    features: ['Offre de démonstration — toutes les fonctions disponibles'],
   },
 ]
 
@@ -111,7 +88,9 @@ export default function Step3Form({
       transition={{ duration: 0.3 }}
     >
       <h1 className="text-2xl font-bold text-navy mb-2">Choisissez votre formule</h1>
-      <p className="text-muted text-sm mb-6">Démarrez avec 14 jours d'essai gratuit</p>
+      <p className="text-muted text-sm mb-6">
+        Projet académique : l&apos;offre choisie est enregistrée pour l&apos;organisation, sans facturation.
+      </p>
 
       <form onSubmit={(e) => { e.preventDefault(); handleSubmitClick() }} className="space-y-6">
         {/* Billing toggle */}
@@ -137,11 +116,6 @@ export default function Step3Form({
             }`}
           >
             Annuel
-            {isAnnual && (
-              <span className="absolute -top-2 -right-3 bg-success text-white text-[10px] px-1.5 py-0.5 rounded-full">
-                −20%
-              </span>
-            )}
           </button>
         </div>
 
@@ -179,11 +153,7 @@ export default function Step3Form({
                 </div>
               )}
 
-              <div className="font-heading font-bold text-navy mb-1">{p.title}</div>
-              <div className="text-amber font-semibold text-sm mb-2">
-                {isAnnual ? `${p.priceAnnual} TND/an` : `${p.priceMonthly} TND/mois`}
-              </div>
-              <p className="text-xs text-muted mb-3">{p.description}</p>
+              <div className="font-heading font-bold text-navy mb-2">{p.title}</div>
 
               <ul className="space-y-1">
                 {p.features.map((feature, i) => (
@@ -209,19 +179,6 @@ export default function Step3Form({
               </ul>
             </button>
           ))}
-        </div>
-
-        {/* Trial notice */}
-        <div className="flex items-center gap-2 p-3 bg-success/10 border border-success/20 rounded-lg">
-          <Check className="w-4 h-4 text-success flex-shrink-0" />
-          <p className="text-xs text-success font-medium">
-            14 jours gratuits — aucune carte débitée avant le{' '}
-            {new Date(Date.now() + 14 * 86400000).toLocaleDateString('fr-FR', {
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric',
-            })}
-          </p>
         </div>
 
         {/* Navigation */}

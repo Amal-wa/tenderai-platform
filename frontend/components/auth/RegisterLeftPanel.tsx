@@ -10,34 +10,29 @@ const STEP_CONTENT = {
   1: {
     headline: 'Créez votre compte',
     subheadline:
-      'Rejoignez les équipes qui remportent plus de marchés publics.',
+      'Projet académique — Sup\'Com : n\'utilisez pas de données réelles.',
     checkpoints: [
-      'Essai gratuit 14 jours — aucune carte requise',
-      'Déploiement en moins de 5 minutes',
-      'Support FR/AR/EN inclus',
-      'Données hébergées en région MENA',
+      'Vérification de l\'adresse e-mail',
+      'Activation de la 2FA TOTP',
+      'Mots de passe hachés avec Argon2',
     ],
   },
   2: {
     headline: 'Votre organisation',
     subheadline:
-      'Ces informations personnalisent TenderAI pour votre contexte métier.',
+      'Ces informations décrivent votre organisation dans TenderAI.',
     checkpoints: [
-      'Isolation complète des données par organisation',
-      'RBAC granulaire — 6 rôles hiérarchiques',
-      'Support des marchés TUNEPS, CNSS, GCC',
-      'Multi-filiales disponible en plan Entreprise',
+      'Filtrage par organisation dans l\'API + politiques RLS PostgreSQL',
+      'RBAC — 6 rôles hiérarchiques',
+      'Invitation des membres par e-mail',
     ],
   },
   3: {
     headline: 'Choisissez votre formule',
     subheadline:
-      'Démarrez avec 14 jours d\'essai gratuit sur n\'importe quel plan.',
+      'L\'offre choisie est enregistrée pour l\'organisation, sans facturation.',
     checkpoints: [
-      '14 jours d\'essai gratuit — sans engagement',
-      'Changement de plan possible à tout moment',
-      'Annulation en 1 clic',
-      'Migration de données incluse si upgrade',
+      'Offre de démonstration — toutes les fonctions disponibles',
     ],
   },
   4: {
@@ -45,9 +40,7 @@ const STEP_CONTENT = {
     subheadline:
       'Vérifiez vos informations avant de créer votre compte.',
     checkpoints: [
-      'Accès instantané au tableau de bord',
-      'Équipe d\'onboarding disponible',
-      'Support prioritaire pendant l\'essai',
+      'Un e-mail de vérification est envoyé après la création du compte',
     ],
   },
 }

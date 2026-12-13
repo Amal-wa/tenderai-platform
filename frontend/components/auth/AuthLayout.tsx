@@ -10,7 +10,7 @@ interface AuthLayoutProps {
 export default function AuthLayout({ children }: AuthLayoutProps) {
   const bullets = [
     'Authentification JWT EdDSA + 2FA TOTP',
-    'Isolation des données par organisation (RLS)',
+    'Filtrage par organisation dans l\'API + politiques RLS PostgreSQL',
     'Analyse IA des dossiers : en cours de développement',
   ]
 
@@ -26,7 +26,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
         {/* MIDDLE: Value proposition */}
         <div>
           <h2 className="font-heading font-bold text-3xl text-white leading-tight max-w-xs">
-            Gérez vos appels d&apos;offres avec l&apos;intelligence qu&apos;ils méritent
+            Gérez vos appels d&apos;offres en équipe, en sécurité
           </h2>
 
           {/* Bullets */}
