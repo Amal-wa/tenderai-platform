@@ -1,10 +1,8 @@
 import Navbar from '@/components/landing/Navbar'
 import HeroSection from '@/components/landing/HeroSection'
-import LogosBar from '@/components/landing/LogosBar'
+import AcademicNotice from '@/components/landing/AcademicNotice'
 import FeaturesSection from '@/components/landing/FeaturesSection'
-import StatsSection from '@/components/landing/StatsSection'
 import HowItWorks from '@/components/landing/HowItWorks'
-import TestimonialsSection from '@/components/landing/TestimonialsSection'
 import PricingSection from '@/components/landing/PricingSection'
 import CtaSection from '@/components/landing/CtaSection'
 import Footer from '@/components/landing/Footer'
@@ -15,11 +13,9 @@ export default function HomePage(): JSX.Element {
       <Navbar />
       <main className="pt-16">
         <HeroSection />
-        <LogosBar />
+        <AcademicNotice />
         <FeaturesSection />
-        <StatsSection />
         <HowItWorks />
-        <TestimonialsSection />
         <PricingSection />
         <CtaSection />
         <Footer />

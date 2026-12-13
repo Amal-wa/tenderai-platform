@@ -15,7 +15,7 @@ export default function Footer(): JSX.Element {
               Plateforme IA pour les appels d'offres. Conformité, pricing, rédaction.
             </p>
             <p className="text-xs text-white/30">
-              © {currentYear} TenderAI. Tous droits réservés.
+              Projet académique — Sup&apos;Com · {currentYear}
             </p>
           </div>
 
@@ -150,7 +150,7 @@ export default function Footer(): JSX.Element {
         {/* Bottom Divider */}
         <div className="border-t border-white/10 pt-8">
           <p className="text-center text-xs text-white/30">
-            Fabriqué avec ❤️ en Tunisie. Sécurité RGPD certifiée.
+            Projet académique — Sup&apos;Com. Fabriqué avec ❤️ en Tunisie.
           </p>
         </div>
       </div>

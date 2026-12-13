@@ -82,7 +82,7 @@ export default function DashboardMockup(): JSX.Element {
 
             {/* Tenant block */}
             <div className="bg-navy-light rounded-lg mx-0 my-3 p-2">
-              <p className="text-xs font-bold text-white">TUNISIE TELECOM</p>
+              <p className="text-xs font-bold text-white">ORGANISATION DÉMO</p>
               <p className="text-xs text-amber">Plan Pro</p>
             </div>
 

@@ -13,15 +13,13 @@ import {
 
 interface HighlightCardProps {
   icon: React.ReactNode
-  metric: string
-  metricLabel: string
   title: string
   description: string
   iconBg: string
   index: number
 }
 
-function HighlightCard({ icon, metric, metricLabel, title, description, iconBg, index }: HighlightCardProps) {
+function HighlightCard({ icon, title, description, iconBg, index }: HighlightCardProps) {
   return (
     <motion.div
       whileInView={{ opacity: 1, y: 0 }}
@@ -36,9 +34,6 @@ function HighlightCard({ icon, metric, metricLabel, title, description, iconBg, 
       <div className={`w-11 h-11 rounded-xl flex items-center justify-center mb-5 ${iconBg}`}>
         {icon}
       </div>
-      {/* Metric */}
-      <p className="text-3xl font-bold text-amber mb-1">{metric}</p>
-      <p className="text-xs text-muted mb-3">{metricLabel}</p>
       {/* Title + desc */}
       <h3 className="text-base font-semibold text-navy mb-2">{title}</h3>
       <p className="text-sm text-muted leading-relaxed">{description}</p>
@@ -106,8 +101,6 @@ export default function FeaturesSection(): JSX.Element {
           <HighlightCard
             index={0}
             icon={<FileSearch className="w-5 h-5 text-amber" />}
-            metric="−80%"
-            metricLabel="de temps de préparation"
             title="Analyse NLP avancée"
             description="Détection automatique des manques et risques de non-conformité avec IA deeptech."
             iconBg="bg-amber/10"
@@ -115,19 +108,15 @@ export default function FeaturesSection(): JSX.Element {
           <HighlightCard
             index={1}
             icon={<ShieldCheck className="w-5 h-5 text-emerald-600" />}
-            metric="94%"
-            metricLabel="score de conformité moyen"
-            title="Conformité garantie"
+            title="Vérification de conformité"
             description="Vérification RGPD, marchés publics et normes sectorielles en temps réel."
             iconBg="bg-emerald-100"
           />
           <HighlightCard
             index={2}
             icon={<Zap className="w-5 h-5 text-amber" />}
-            metric="×3"
-            metricLabel="plus d'AOs soumis"
-            title="Gain de temps radical"
-            description="Réduisez les délais d'analyse de 90% avec l'automatisation complète."
+            title="Automatisation de l'analyse"
+            description="Automatise l'analyse des dossiers d'appels d'offres."
             iconBg="bg-amber/10"
           />
         </div>
@@ -143,7 +132,7 @@ export default function FeaturesSection(): JSX.Element {
           <SecondaryCard
             icon={<Lock className="w-4 h-4 text-amber" />}
             title="Sécurité bancaire"
-            description="Données chiffrées, backups redondants, conformité ISO 27001."
+            description="Données chiffrées, backups redondants."
             iconBg="bg-amber-muted"
           />
           <SecondaryCard

@@ -21,7 +21,6 @@ interface Plan {
   priceNote?: string
   cta: string
   ctaVariant: 'outlined' | 'filled'
-  socialProof: string
   categories: Feature[]
 }
 
@@ -38,7 +37,6 @@ const plans: Plan[] = [
     featured: false,
     cta: 'Commencer',
     ctaVariant: 'outlined',
-    socialProof: '⭐ Utilisé par 47 équipes en Tunisie',
     categories: [
       {
         label: 'Traitement documentaire',
@@ -79,10 +77,8 @@ const plans: Plan[] = [
     annualTotal: 2784,
     annualSavings: 696,
     featured: true,
-    badge: 'Le plus populaire',
     cta: 'Commencer',
     ctaVariant: 'filled',
-    socialProof: '🏆 Choix de 68% des équipes en croissance',
     categories: [
       {
         label: 'Conformité',
@@ -127,7 +123,6 @@ const plans: Plan[] = [
     priceNote: 'Prix de départ · Sur devis selon périmètre',
     cta: 'Nous contacter',
     ctaVariant: 'outlined',
-    socialProof: '🌍 3 groupes régionaux actifs (Tunisie, Maroc, GCC)',
     categories: [
       {
         label: 'Souveraineté',
@@ -263,11 +258,6 @@ function PricingCard({ plan, isAnnual }: PricingCardProps): JSX.Element {
       >
         {plan.cta}
       </Link>
-
-      {/* Social proof */}
-      <p className={`text-xs text-center ${plan.featured ? 'text-white/50' : 'text-muted'}`}>
-        {plan.socialProof}
-      </p>
 
       {/* Divider */}
       <div
