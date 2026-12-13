@@ -3,7 +3,7 @@
 # ==============================================================================
 
 from uuid import uuid4
-from sqlalchemy import Column, String, Boolean, DateTime, ForeignKey, Index
+from sqlalchemy import Column, String, Boolean, DateTime, ForeignKey, Index, text
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.orm import relationship
 from .base import TenantModel  # ⚠️ TenantModel (car User a un tenant_id)
@@ -116,7 +116,7 @@ class User(TenantModel):  # 🏗️ Hérite de TenantModel → tenant_id, create
         JSONB,                              # JSON binaire PostgreSQL
         nullable=False,                     # Ne peut pas être NULL
         default={},                         # {} par défaut
-        server_default="'{}'::jsonb",       # Valeur par défaut au niveau DB
+        server_default=text("'{}'::jsonb"),       # Valeur par défaut au niveau DB
         comment="Configuration flexible : préférences, paramètres, etc."
     )
    

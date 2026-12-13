@@ -3,7 +3,7 @@
 # ==============================================================================
 
 from uuid import uuid4
-from sqlalchemy import Column, String, ForeignKey, Float
+from sqlalchemy import Column, String, ForeignKey, Float, text
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from .base import TenantModel
 
@@ -49,7 +49,7 @@ class ComplianceReport(TenantModel):
         JSONB,
         nullable=True,
         default=dict,
-        server_default="'{}'::jsonb",
+        server_default=text("'{}'::jsonb"),
         comment="Résumé des résultats: total_checks, passed, failed, warnings"
     )
     
@@ -58,7 +58,7 @@ class ComplianceReport(TenantModel):
         JSONB,
         nullable=True,
         default=list,
-        server_default="'[]'::jsonb",
+        server_default=text("'[]'::jsonb"),
         comment="Array de findings détaillées (violations, warnings, etc.)"
     )
    
@@ -93,7 +93,7 @@ class ComplianceReport(TenantModel):
         JSONB,
         nullable=True,
         default=dict,
-        server_default="'{}'::jsonb",
+        server_default=text("'{}'::jsonb"),
         comment="Custom metadata: engine_version, rules_version, processing_time_ms"
     )
    

@@ -3,7 +3,7 @@
 # ==============================================================================
 
 from uuid import uuid4
-from sqlalchemy import Column, String, BigInteger, ForeignKey, Boolean, Text, DateTime
+from sqlalchemy import Column, String, BigInteger, ForeignKey, Boolean, Text, DateTime, text
 from sqlalchemy.dialects.postgresql import UUID, JSONB, ARRAY
 from .base import TenantModel
 
@@ -152,7 +152,7 @@ class CompanyAsset(TenantModel):
         JSONB,
         nullable=False,
         default=dict,
-        server_default="'{}'::jsonb",
+        server_default=text("'{}'::jsonb"),
         comment="Custom metadata: version, category, source, custom fields"
     )
    

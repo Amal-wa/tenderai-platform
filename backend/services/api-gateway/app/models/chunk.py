@@ -4,7 +4,7 @@
 
 
 from uuid import uuid4
-from sqlalchemy import Column, Integer, ForeignKey, Boolean, Text
+from sqlalchemy import Column, Integer, ForeignKey, Boolean, Text, text
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from pgvector.sqlalchemy import Vector
 from .base import TenantModel
@@ -75,7 +75,7 @@ class Chunk(TenantModel):
         JSONB,
         nullable=True,
         default=dict,
-        server_default="'{}'::jsonb",
+        server_default=text("'{}'::jsonb"),
         comment="Custom metadata: encoding, language_detected, source_format"
     )
    

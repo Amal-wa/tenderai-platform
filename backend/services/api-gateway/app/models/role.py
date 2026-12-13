@@ -4,7 +4,7 @@
 
 
 from uuid import uuid4
-from sqlalchemy import Column, String, Text, Boolean, UniqueConstraint, Index
+from sqlalchemy import Column, String, Text, Boolean, UniqueConstraint, Index, text
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.orm import relationship
 from .base import TenantModel  
@@ -57,7 +57,7 @@ class Role(TenantModel):  # Hérite de TenantModel → aura tenant_id, created_a
         JSONB,
         nullable=False,
         default=[],
-        server_default="'[]'::jsonb",
+        server_default=text("'[]'::jsonb"),
         comment="Permissions flat array: ['documents:read', 'admin:all', ...]"
     )
   

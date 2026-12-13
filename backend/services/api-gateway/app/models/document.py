@@ -3,7 +3,7 @@
 # ==============================================================================
 
 from uuid import uuid4
-from sqlalchemy import Column, String, Integer, ForeignKey, Boolean, TIMESTAMP
+from sqlalchemy import Column, String, Integer, ForeignKey, Boolean, TIMESTAMP, text
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.orm import relationship
 from .base import TenantModel  # ⚠️ TenantModel car chaque document appartient à un tenant
@@ -123,7 +123,7 @@ class Document(TenantModel):  # 🏗️ Hérite de TenantModel → aura tenant_i
         JSONB,                              # Type JSON PostgreSQL (binaire, indexable)
         nullable=False,                     # Ne peut pas être NULL
         default={},                         # Dictionnaire vide par défaut
-        server_default="'{}'::jsonb",       # Valeur par défaut au niveau DB
+        server_default=text("'{}'::jsonb"),       # Valeur par défaut au niveau DB
         comment="Custom metadata: encoding, original_size, processing_notes"
     )
    

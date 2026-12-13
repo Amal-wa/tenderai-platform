@@ -4,7 +4,7 @@
 
 
 from uuid import uuid4
-from sqlalchemy import Column, String, Integer, ForeignKey, Boolean, Text
+from sqlalchemy import Column, String, Integer, ForeignKey, Boolean, Text, text
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from .base import TenantModel
 
@@ -103,7 +103,7 @@ class Proposal(TenantModel):
         JSONB,
         nullable=True,
         default=dict,
-        server_default="'{}'::jsonb",
+        server_default=text("'{}'::jsonb"),
         comment="Custom metadata: llm_model, generation_time_ms, confidence, review_notes"
     )
    

@@ -4,7 +4,7 @@
 
 
 from uuid import uuid4
-from sqlalchemy import Column, String, Boolean, DateTime
+from sqlalchemy import Column, String, Boolean, DateTime, text
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.orm import relationship
 from .base import BaseModel  # ⚠️ BaseModel, PAS TenantModel (tenant n'a pas de tenant_id)
@@ -81,7 +81,7 @@ class Tenant(BaseModel):  # Hérite de BaseModel (avec timestamps mais SANS tena
         JSONB,
         nullable=True,
         default=[],
-        server_default="'[]'::jsonb",
+        server_default=text("'[]'::jsonb"),
         comment="Liste des portals sélectionnés (JSONB array)"
     )
     
@@ -124,7 +124,7 @@ class Tenant(BaseModel):  # Hérite de BaseModel (avec timestamps mais SANS tena
         JSONB,                              # Type JSON binaire PostgreSQL (indexable)
         nullable=False,                     # Ne peut pas être NULL
         default={},                         # Par défaut = dictionnaire vide
-        server_default="'{}'::jsonb",       # Valeur par défaut au niveau DB
+        server_default=text("'{}'::jsonb"),       # Valeur par défaut au niveau DB
         comment="Configuration flexible: quotas, features, paramètres personnalisés"
     )
     
