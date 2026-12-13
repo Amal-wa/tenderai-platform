@@ -3,12 +3,12 @@
 import { useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import {
-  FileSearch,
+  ScrollText,
   ShieldCheck,
-  Zap,
+  Upload,
   LayoutDashboard,
   Lock,
-  Headphones,
+  Users,
 } from 'lucide-react'
 
 interface HighlightCardProps {
@@ -84,7 +84,7 @@ export default function FeaturesSection(): JSX.Element {
   }, [])
 
   return (
-    <section ref={ref} className="bg-cream py-24 px-6">
+    <section ref={ref} id="features" className="bg-cream py-24 px-6">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="text-center mb-16">
@@ -92,7 +92,7 @@ export default function FeaturesSection(): JSX.Element {
             LA PLATEFORME
           </p>
           <h2 className="text-4xl lg:text-5xl font-bold text-navy tracking-tight leading-[1.15]">
-            Tout ce qu'il faut pour<br />gérer vos appels d'offres
+            Ce qui est déjà<br />implémenté
           </h2>
         </div>
 
@@ -100,23 +100,23 @@ export default function FeaturesSection(): JSX.Element {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-5">
           <HighlightCard
             index={0}
-            icon={<FileSearch className="w-5 h-5 text-amber" />}
-            title="Analyse NLP avancée"
-            description="Détection automatique des manques et risques de non-conformité avec IA deeptech."
+            icon={<Lock className="w-5 h-5 text-amber" />}
+            title="Authentification renforcée"
+            description="JWT signés en EdDSA (Ed25519), 2FA TOTP avec codes de secours, mots de passe hachés avec Argon2."
             iconBg="bg-amber/10"
           />
           <HighlightCard
             index={1}
             icon={<ShieldCheck className="w-5 h-5 text-emerald-600" />}
-            title="Vérification de conformité"
-            description="Vérification RGPD, marchés publics et normes sectorielles en temps réel."
+            title="Isolation par organisation"
+            description="Row-Level Security PostgreSQL : chaque organisation ne voit que ses propres données."
             iconBg="bg-emerald-100"
           />
           <HighlightCard
             index={2}
-            icon={<Zap className="w-5 h-5 text-amber" />}
-            title="Automatisation de l'analyse"
-            description="Automatise l'analyse des dossiers d'appels d'offres."
+            icon={<ScrollText className="w-5 h-5 text-amber" />}
+            title="Journal d'audit chaîné"
+            description="Les actions sensibles sont journalisées et chaînées par hash SHA-256."
             iconBg="bg-amber/10"
           />
         </div>
@@ -125,20 +125,20 @@ export default function FeaturesSection(): JSX.Element {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <SecondaryCard
             icon={<LayoutDashboard className="w-4 h-4 text-navy" />}
-            title="Dashboard temps réel"
-            description="Suivez tous vos appels d'offres en un coup d'œil avec des KPIs détaillés."
+            title="Tableaux de bord"
+            description="Une vue administrateur et une vue utilisateur pour chaque organisation."
             iconBg="bg-navy/10"
           />
           <SecondaryCard
-            icon={<Lock className="w-4 h-4 text-amber" />}
-            title="Sécurité bancaire"
-            description="Données chiffrées, backups redondants."
+            icon={<Upload className="w-4 h-4 text-amber" />}
+            title="Dépôt de documents"
+            description="Stockage des documents dans MinIO (compatible S3), rangés par organisation."
             iconBg="bg-amber-muted"
           />
           <SecondaryCard
-            icon={<Headphones className="w-4 h-4 text-emerald-600" />}
-            title="Support dédié"
-            description="Équipe joignable 24/7 en français, arabe et anglais."
+            icon={<Users className="w-4 h-4 text-emerald-600" />}
+            title="Gestion d'équipe"
+            description="Invitations par e-mail, rôles et permissions (RBAC), révocation des sessions et des clés API."
             iconBg="bg-emerald-50"
           />
         </div>

@@ -44,7 +44,6 @@ const PLANS: Plan[] = [
     description: 'Équipes centralisées · AOs multiples',
     features: [
       'Matrice de conformité auditée',
-      'Moteur de pricing paramétrique',
       'Agent proactif + alertes',
     ],
     recommended: true,
@@ -224,13 +223,6 @@ export default function Step3Form({
             })}
           </p>
         </div>
-
-        {/* Link to full pricing */}
-        <p className="text-center text-xs text-muted">
-          <a href="/pricing" target="_blank" rel="noopener noreferrer" className="text-amber hover:underline">
-            Voir la comparaison complète →
-          </a>
-        </p>
 
         {/* Navigation */}
         <div className="flex gap-3 mt-6">

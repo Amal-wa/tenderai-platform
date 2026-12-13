@@ -20,24 +20,6 @@ export default function Navbar(): JSX.Element {
           >
             Fonctionnalités
           </a>
-          <a
-            href="#pricing"
-            className="text-sm font-medium text-gray-400 hover:text-amber transition-colors"
-          >
-            Tarifs
-          </a>
-          <a
-            href="#"
-            className="text-sm font-medium text-gray-400 hover:text-amber transition-colors"
-          >
-            Documentation
-          </a>
-          <a
-            href="#"
-            className="text-sm font-medium text-gray-400 hover:text-amber transition-colors"
-          >
-            À propos
-          </a>
         </div>
 
         {/* CTA Buttons */}
@@ -52,7 +34,7 @@ export default function Navbar(): JSX.Element {
             href="/register"
             className="px-5 py-2 bg-amber text-white rounded-lg text-sm font-semibold hover:bg-amber-light transition-colors shadow-lg shadow-amber/35"
           >
-            Essai gratuit →
+            Créer un compte →
           </Link>
         </div>
       </div>

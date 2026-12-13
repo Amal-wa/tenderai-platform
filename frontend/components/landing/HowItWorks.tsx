@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Upload, Brain, Trophy } from 'lucide-react'
+import { Building2, UserPlus, Upload } from 'lucide-react'
 
 interface StepProps {
   number: number
@@ -38,21 +38,21 @@ export default function HowItWorks(): JSX.Element {
   const steps = [
     {
       number: 1,
-      icon: <Upload className="w-5 h-5 text-amber" />,
-      title: 'Importez vos appels',
-      description: 'Téléchargez vos PDF, documents Word ou textes. L\'IA détecte la langue et la structure automatiquement.',
+      icon: <Building2 className="w-5 h-5 text-amber" />,
+      title: 'Créez votre organisation',
+      description: 'Inscription avec vérification de l\'adresse e-mail, puis activation de la 2FA TOTP.',
     },
     {
       number: 2,
-      icon: <Brain className="w-5 h-5 text-amber" />,
-      title: 'L\'IA analyse',
-      description: 'Notre IA deeptech analyse en temps réel conformité, risques et écarts par rapport aux exigences.',
+      icon: <UserPlus className="w-5 h-5 text-amber" />,
+      title: 'Invitez votre équipe',
+      description: 'Invitations par e-mail et attribution d\'un rôle à chaque membre.',
     },
     {
       number: 3,
-      icon: <Trophy className="w-5 h-5 text-amber" />,
-      title: 'Décidez et remportez',
-      description: 'Obtenez un rapport détaillé avec score de confiance et recommandations actionnables.',
+      icon: <Upload className="w-5 h-5 text-amber" />,
+      title: 'Déposez vos documents',
+      description: 'Les documents sont stockés par organisation ; le dépôt est tracé dans le journal d\'audit.',
     },
   ]
 
@@ -66,7 +66,7 @@ export default function HowItWorks(): JSX.Element {
           Comment ça marche
         </h2>
         <p className="text-base text-muted max-w-xl mx-auto mb-16">
-          De l'import à la soumission, TenderAI automatise chaque étape de votre processus AO.
+          Les étapes disponibles aujourd'hui. L'analyse IA des dossiers est en cours de développement.
         </p>
 
         <div className="relative grid grid-cols-1 md:grid-cols-3 gap-8">

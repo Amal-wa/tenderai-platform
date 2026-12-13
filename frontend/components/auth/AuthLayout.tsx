@@ -9,9 +9,9 @@ interface AuthLayoutProps {
 
 export default function AuthLayout({ children }: AuthLayoutProps) {
   const bullets = [
-    'Analyse NLP automatique des documents',
-    'Score de conformité en temps réel',
-    'Sécurité SOC2 · ISO 27001',
+    'Authentification JWT EdDSA + 2FA TOTP',
+    'Isolation des données par organisation (RLS)',
+    'Analyse IA des dossiers : en cours de développement',
   ]
 
   return (
@@ -40,9 +40,9 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
           </div>
         </div>
 
-        {/* BOTTOM: Copyright */}
+        {/* BOTTOM: Academic notice */}
         <div>
-          <p className="text-xs text-white/25">© 2026 TenderAI</p>
+          <p className="text-xs text-white/25">Projet académique — Sup&apos;Com</p>
         </div>
       </div>
 

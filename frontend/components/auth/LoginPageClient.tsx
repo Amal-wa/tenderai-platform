@@ -131,17 +131,16 @@ export default function LoginPageClient() {
               qu&apos;ils méritent
             </h2>
             <p className="text-white/60 text-sm leading-relaxed">
-              La plateforme IA pour les équipes qui remportent plus de marchés
-              publics.
+              Projet académique de gestion sécurisée des appels d&apos;offres.
             </p>
           </div>
 
           {/* Features */}
           <ul className="space-y-3">
             {[
-              'Ingestion intelligente PDF / Word / Excel',
-              'Matrice de conformité auditable en temps réel',
-              'Sécurité SOC2 · ISO 27001 · RGPD',
+              'Dépôt de documents, rangés par organisation',
+              'Journal d\'audit chaîné par hash SHA-256',
+              'Analyse IA des dossiers : en cours de développement',
             ].map((item) => (
               <li key={item} className="flex items-start gap-3 text-sm text-white/80">
                 <svg
@@ -167,34 +166,9 @@ export default function LoginPageClient() {
           </ul>
         </div>
 
-        {/* Bottom — Testimonial + Copyright */}
+        {/* Bottom — Academic notice */}
         <div className="space-y-6">
-          {/* Testimonial Card */}
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
-            <div className="flex gap-1 mb-3" aria-hidden="true">
-              {[...Array(5)].map((_, i) => (
-                <svg key={i} width="12" height="12" viewBox="0 0 14 14" fill="#C4962A">
-                  <path d="M7 1l1.5 3.5L12 5l-2.5 2.5.6 3.5L7 9.5 3.9 11l.6-3.5L2 5l3.5-.5z" />
-                </svg>
-              ))}
-            </div>
-            <p className="text-white/80 text-sm leading-relaxed italic mb-4">
-              &quot;TenderAI a réduit notre temps de préparation de 80%. On soumet
-              maintenant 3× plus d&apos;AOs.&quot;
-            </p>
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-[#C4962A]/20 flex items-center justify-center text-xs font-bold text-[#C4962A]">
-                HB
-              </div>
-              <div>
-                <div className="text-xs font-semibold text-white">Hamed Bousselmi</div>
-                <div className="text-xs text-white/40">DSI · STEG Tunisie</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Copyright */}
-          <div className="text-xs text-white/30">© 2026 TenderAI</div>
+          <div className="text-xs text-white/30">Projet académique — Sup&apos;Com</div>
         </div>
       </div>
 
@@ -380,21 +354,6 @@ export default function LoginPageClient() {
             </Link>
           </p>
 
-          {/* Security Badge */}
-          <p className="text-center text-[10px] text-[#6B6560]/60 flex items-center justify-center gap-1.5 mt-6">
-            <svg
-              width="10"
-              height="10"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden="true"
-            >
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-            </svg>
-            Connexion chiffrée SSL · SOC 2 · ISO 27001
-          </p>
         </div>
       </div>
     </div>

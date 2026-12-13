@@ -15,20 +15,21 @@ export default function HeroSection(): JSX.Element {
             {/* Badge */}
             <div className="inline-flex items-center gap-2 bg-amber/10 border border-amber/30 px-3.5 py-1.5 rounded-full mb-6 animate-fade-up">
               <span className="w-1.5 h-1.5 rounded-full bg-amber animate-pulse"></span>
-              <span className="text-xs font-semibold text-amber">Nouveau — Analyse NLP des appels d'offres</span>
+              <span className="text-xs font-semibold text-amber">Projet académique — Sup&apos;Com</span>
             </div>
 
             {/* Title */}
             <h1 className="font-heading text-5xl font-bold leading-tight text-navy mb-5 animate-fade-up">
-              Remportez plus d'appels d'offres
+              Gérez vos appels d'offres
               <br />
-              <em className="italic text-amber">grâce à l'IA.</em>
+              <em className="italic text-amber">en équipe, en sécurité.</em>
             </h1>
 
             {/* Subtitle */}
             <p className="text-lg text-gray-500 max-w-sm mb-9 leading-relaxed animate-fade-up">
-              Automatisez l'analyse, la conformité et le suivi de vos marchés
-              publics. Gagnez du temps, remportez plus d'appels.
+              Espace de travail par organisation : dépôt de documents, gestion
+              d'équipe par rôles, 2FA et journal d'audit. L'analyse IA des
+              dossiers est en cours de développement.
             </p>
 
             {/* CTA Buttons */}
@@ -37,43 +38,18 @@ export default function HeroSection(): JSX.Element {
                 onClick={() => router.push('/register')}
                 className="flex items-center gap-2 px-7 py-3.5 bg-amber text-white rounded-xl font-heading font-semibold hover:bg-amber-light transition-all transform hover:-translate-y-0.5 shadow-lg shadow-amber/35 cursor-pointer"
               >
-                Commencer maintenant
+                Créer un compte
                 <span>→</span>
               </button>
-              <button
-                onClick={() => router.push('/register')}
-                className="flex items-center gap-2 px-6 py-3.5 bg-white border border-cream-border rounded-xl font-medium text-navy hover:border-navy hover:shadow-lg transition-all cursor-pointer"
-              >
-                <span>▶</span> Regarder démo
-              </button>
-            </div>
-
-            {/* Trust bar */}
-            <div className="flex items-center gap-5 animate-fade-up">
-              <div className="flex items-center gap-1.5 text-xs text-gray-500">
-                <div className="w-4 h-4 rounded-full bg-green-100 flex items-center justify-center text-green-700">
-                  ✓
-                </div>
-                <span>Conforme RGPD</span>
-              </div>
-              <div className="flex items-center gap-1.5 text-xs text-gray-500">
-                <div className="w-4 h-4 rounded-full bg-green-100 flex items-center justify-center text-green-700">
-                  ✓
-                </div>
-                <span>Support 24/7</span>
-              </div>
-              <div className="flex items-center gap-1.5 text-xs text-gray-500">
-                <div className="w-4 h-4 rounded-full bg-green-100 flex items-center justify-center text-green-700">
-                  ✓
-                </div>
-                <span>Essai gratuit</span>
-              </div>
             </div>
           </div>
 
           {/* Right: Dashboard mockup */}
           <div className="animate-fade-right">
             <DashboardMockup />
+            <p className="mt-3 text-center text-xs text-gray-500">
+              Données fictives de démonstration
+            </p>
           </div>
         </div>
       </div>

@@ -117,7 +117,6 @@ const PLANS: Plan[] = [
     description: 'Pour les équipes centralisées gérant plusieurs AOs.',
     highlights: [
       'Matrice de conformité auditable',
-      'Moteur de pricing paramétrique',
       'Agent proactif + alertes',
     ],
     recommended: true,
@@ -1024,13 +1023,6 @@ export default function RegistrationPageClient(): JSX.Element {
                   14 jours d'essai gratuit inclus — aucune carte bancaire requise
                 </p>
               </div>
-
-              {/* Link to pricing */}
-              <p className="text-center text-xs text-muted mb-6">
-                <Link href="/pricing" target="_blank" className="text-amber hover:underline">
-                  Voir la comparaison complète →
-                </Link>
-              </p>
 
               {/* Navigation buttons */}
               <div className="flex gap-3">
