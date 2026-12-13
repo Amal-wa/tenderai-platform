@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 from uuid import uuid4
 from datetime import datetime, timezone, timedelta
+from urllib.parse import urlparse
 
 from sqlalchemy.engine import make_url
 
@@ -39,6 +40,31 @@ def _assert_test_database() -> None:
 
 _assert_test_database()
 
+# Même principe pour Redis : la fixture _reset_rate_limit_buckets supprime des
+# clés, elle ne doit donc viser que la base Redis de test (/1), jamais celle du
+# développement (/0).
+TEST_REDIS_DB = "1"
+
+
+def _test_redis_url() -> str:
+    """Renvoie REDIS_URL si elle vise la base Redis de test (/1), sinon arrête pytest.
+
+    N'affiche que l'index de la base visée, jamais l'URL (qui contient le mot de passe).
+    """
+    raw_url = os.getenv("REDIS_URL", "")
+    db_index = urlparse(raw_url).path.lstrip("/") if raw_url else ""
+    if db_index != TEST_REDIS_DB:
+        pytest.exit(
+            f"Tests refusés : REDIS_URL doit viser la base Redis « /{TEST_REDIS_DB} » "
+            f"(base actuelle : {'/' + db_index if db_index else 'non définie'}). "
+            "Utilisez scripts/run-tests.ps1.",
+            returncode=2,
+        )
+    return raw_url
+
+
+_test_redis_url()
+
 from app.auth import get_password_hash  # noqa: E402  (import après le garde-fou)
 from app.models import User, Tenant, Role, AuthSession, APIKey
 from app.database import SessionLocal, Base, engine
@@ -52,6 +78,23 @@ def setup_test_db():
     Base.metadata.create_all(bind=engine)
     yield
     Base.metadata.drop_all(bind=engine)
+
+
+@pytest.fixture(autouse=True)
+def _reset_rate_limit_buckets():
+    """Vide les seaux de limitation de débit avant chaque test.
+
+    RateLimitMiddleware garde ses compteurs dans Redis (clés ratelimit:*). Sans
+    cette purge, les requêtes des tests précédents épuisent le seau et les tests
+    suivants reçoivent 429. Seules les clés ratelimit:* de la base de test (/1)
+    sont supprimées.
+    """
+    import redis
+
+    client = redis.from_url(_test_redis_url())
+    for key in client.scan_iter("ratelimit:*"):
+        client.delete(key)
+    yield
 
 
 @pytest.fixture

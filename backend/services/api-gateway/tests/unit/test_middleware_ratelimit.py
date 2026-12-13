@@ -68,6 +68,12 @@ class TestRateLimitMiddleware:
         Anonymous (IP-based) rate limit: 429 after 10 requests.
         """
         mock_redis = MagicMock()
+        # Faux Redis avec une vraie mémoire : un MagicMock nu renvoie un MagicMock
+        # pour get(), dont float() vaut toujours 1.0, si bien que le seau ne
+        # s'épuisait jamais.
+        store = {}
+        mock_redis.get.side_effect = store.get
+        mock_redis.set.side_effect = lambda key, value: store.__setitem__(key, value)
 
         def lua_script_side_effect(script, num_keys, *args):
             limit = args[2]
@@ -119,6 +125,12 @@ class TestRateLimitMiddleware:
         Authenticated (user_id-based) rate limit: 429 after 100 requests.
         """
         mock_redis = MagicMock()
+        # Faux Redis avec une vraie mémoire : un MagicMock nu renvoie un MagicMock
+        # pour get(), dont float() vaut toujours 1.0, si bien que le seau ne
+        # s'épuisait jamais.
+        store = {}
+        mock_redis.get.side_effect = store.get
+        mock_redis.set.side_effect = lambda key, value: store.__setitem__(key, value)
         user_id = str(uuid4())
         token = self._create_jwt_token(user_id)
 
