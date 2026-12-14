@@ -1,3 +1,4 @@
+import os
 import pytest
 import json
 import base64
@@ -9,28 +10,33 @@ from fastapi import FastAPI
 from starlette.testclient import TestClient
 
 
+# Base Redis de test : tests/conftest.py a déjà vérifié, au chargement, que
+# REDIS_URL vise la base /1 (jamais celle du développement).
+TEST_REDIS_URL = os.environ.get("REDIS_URL", "")
+
+
 def redis_available() -> bool:
-    """Check if Redis is available on localhost:6379."""
+    """Check if the test Redis database (REDIS_URL, db /1) is reachable."""
     try:
-        client = redis.from_url("redis://localhost:6379/1", decode_responses=True)
+        client = redis.from_url(TEST_REDIS_URL, decode_responses=True)
         client.ping()
         return True
     except Exception:
         return False
 
 
-pytestmark = pytest.mark.skipif(
-    not redis_available(),
-    reason="Redis not reachable on localhost:6379/1",
-)
-pytestmark = pytest.mark.integration
+# Une seule liste : une seconde affectation de pytestmark écraserait la première.
+pytestmark = [
+    pytest.mark.skipif(not redis_available(), reason="Test Redis (REDIS_URL, db /1) not reachable"),
+    pytest.mark.integration,
+]
 
 
 @pytest.fixture(autouse=True)
 def flush_redis_db():
     """Flush Redis db=1 before each test."""
     if redis_available():
-        client = redis.from_url("redis://localhost:6379/1", decode_responses=True)
+        client = redis.from_url(TEST_REDIS_URL, decode_responses=True)
         client.flushdb()
         yield
         client.flushdb()
@@ -157,7 +163,7 @@ class TestRateLimitMiddlewareIntegration:
         response = client.get("/api/v1/protected")
         assert response.status_code == 429
 
-        redis_db = redis.from_url("redis://localhost:6379/1", decode_responses=True)
+        redis_db = redis.from_url(TEST_REDIS_URL, decode_responses=True)
         redis_db.flushdb()
 
         response = client.get("/api/v1/protected")
@@ -213,7 +219,7 @@ class TestRateLimitMiddlewareIntegration:
         """
         Tokens should refill based on elapsed time in the window.
         """
-        redis_db = redis.from_url("redis://localhost:6379/1", decode_responses=True)
+        redis_db = redis.from_url(TEST_REDIS_URL, decode_responses=True)
 
         for i in range(5):
             response = client.get("/api/v1/protected")

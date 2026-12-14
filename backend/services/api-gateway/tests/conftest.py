@@ -7,6 +7,7 @@ from datetime import datetime, timezone, timedelta
 from urllib.parse import urlparse
 
 from sqlalchemy.engine import make_url
+from sqlalchemy.orm import sessionmaker
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -110,17 +111,42 @@ def db():
     connection.close()
 
 
+def _patch_session_local(monkeypatch, connection) -> list[str]:
+    """Lie toutes les sessions ouvertes par l'app à la connexion du test.
+
+    Certains composants n'utilisent pas get_db (surchargé ci-dessous) mais ouvrent
+    leur propre session avec SessionLocal(), par exemple JWTAuthMiddleware et
+    TenantContextMiddleware. Sans ce patch, ils travaillent sur une autre connexion
+    et ne voient pas les lignes créées dans la transaction du test.
+
+    Chaque module app.* chargé dont l'attribut SessionLocal est l'objet d'origine
+    est patché : aujourd'hui app.database et app.core.middleware. Renvoie la liste
+    des modules patchés. Le code de l'app n'est pas modifié.
+    """
+    from app import database as app_database
+
+    original = app_database.SessionLocal
+    test_session_factory = sessionmaker(bind=connection)
+    patched = []
+    for name, module in list(sys.modules.items()):
+        if (name == "app" or name.startswith("app.")) and getattr(module, "SessionLocal", None) is original:
+            monkeypatch.setattr(module, "SessionLocal", test_session_factory)
+            patched.append(name)
+    return sorted(patched)
+
+
 @pytest.fixture
-def client(db):
+def client(db, monkeypatch):
     def override_get_db():
         return db
-    
+
     from app.database import get_db
     app.dependency_overrides[get_db] = override_get_db
-    
+    _patch_session_local(monkeypatch, db.get_bind())
+
     with TestClient(app) as client:
         yield client
-    
+
     app.dependency_overrides.clear()
 
 
@@ -177,14 +203,36 @@ def test_user(db, tenant, role):
 
 
 @pytest.fixture
-def auth_token(client, test_user):
+def auth_token(client, db, test_user):
+    """JWT d'accès et AuthSession active portant le même jti.
+
+    JWTAuthMiddleware refuse tout jeton dont le jti ne correspond pas à une
+    AuthSession non révoquée et non expirée : on crée donc cette session dans la
+    transaction du test (annulée en fin de test).
+    """
     from app.security import create_access_token
+    from app.auth import verify_token
     from uuid import UUID
-    
+
     token = create_access_token(
         data={"sub": str(test_user.id), "tenant_id": str(test_user.tenant_id)},
         expires_delta=timedelta(hours=1)
     )
+    payload = verify_token(token)  # vérifie la signature et donne le jti généré
+    now = datetime.now(timezone.utc)
+    db.add(AuthSession(
+        id=uuid4(),
+        user_id=test_user.id,
+        tenant_id=test_user.tenant_id,
+        jti=UUID(payload["jti"]),
+        token_type="access",
+        user_agent="pytest",
+        ip_address="127.0.0.1",
+        created_at=now,
+        expires_at=now + timedelta(hours=1),
+        revoked_at=None,
+    ))
+    db.commit()
     return token
 
 
