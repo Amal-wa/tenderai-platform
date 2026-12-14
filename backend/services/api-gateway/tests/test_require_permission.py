@@ -1,10 +1,10 @@
 import pytest
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import patch
 from fastapi import FastAPI, Depends
 from starlette.testclient import TestClient
 from fastapi.exceptions import HTTPException
 
-from app.core.dependencies import require_permission, get_current_auth
+from app.core.dependencies import require_permission
 
 
 @pytest.mark.asyncio

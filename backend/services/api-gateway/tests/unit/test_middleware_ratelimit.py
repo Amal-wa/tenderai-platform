@@ -2,13 +2,11 @@ import pytest
 import json
 import base64
 from time import time
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import MagicMock, patch
 from uuid import uuid4
-from datetime import datetime, timezone
 
 from fastapi import FastAPI
 from starlette.testclient import TestClient
-from starlette.responses import JSONResponse
 
 from app.core.middleware import RateLimitMiddleware, JWT_PUBLIC_PATHS
 

@@ -237,6 +237,16 @@ def auth_token(client, db, test_user):
 
 
 @pytest.fixture
+def auth_token_session(db, auth_token):
+    """AuthSession créée par auth_token : la session « courante » de ce jeton."""
+    from app.auth import verify_token
+    from uuid import UUID
+
+    jti = UUID(verify_token(auth_token)["jti"])
+    return db.query(AuthSession).filter(AuthSession.jti == jti).one()
+
+
+@pytest.fixture
 def auth_session(db, test_user):
     session = AuthSession(
         id=uuid4(),

@@ -38,6 +38,8 @@ const createMockAuditLog = (overrides?: Partial<AuditLogEntry>): AuditLogEntry =
   id: 124,
   tenant_id: '550e8400-e29b-41d4-a716-446655440000',
   user_id: '650e8400-e29b-41d4-a716-446655440001',
+  user_email: null,
+  user_name: null,
   action: 'login',
   resource_type: 'auth_session',
   resource_id: null,

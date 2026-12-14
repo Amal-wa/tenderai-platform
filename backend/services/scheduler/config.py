@@ -2,7 +2,6 @@
 # scheduler/config.py - Configuration du service
 # ==============================================================================
 
-import os
 from pydantic_settings import BaseSettings
 from typing import Optional
 

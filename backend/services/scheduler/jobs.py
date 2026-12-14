@@ -2,7 +2,6 @@
 # scheduler/jobs.py - Définition des jobs de planification
 # ==============================================================================
 
-import logging
 import httpx
 from typing import Optional
 from config import settings

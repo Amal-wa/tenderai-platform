@@ -108,7 +108,6 @@ async def test_change_password_too_short(client, test_user, auth_token):
 @pytest.mark.asyncio
 async def test_change_password_revokes_other_sessions(client, test_user, auth_token, db, auth_session):
     """Other sessions are revoked after password change"""
-    from app.models import AuthSession
     
     response = client.post(
         "/api/v1/auth/change-password",

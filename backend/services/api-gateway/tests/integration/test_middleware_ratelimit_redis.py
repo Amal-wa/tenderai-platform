@@ -3,7 +3,6 @@ import pytest
 import json
 import base64
 import redis
-import time
 from uuid import uuid4
 
 from fastapi import FastAPI

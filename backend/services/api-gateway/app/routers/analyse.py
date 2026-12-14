@@ -4,9 +4,8 @@
 
 from fastapi import APIRouter, Depends, HTTPException, status, Query, Request
 from sqlalchemy.orm import Session
-from sqlalchemy import func, and_, desc
-from typing import List, Optional
-from uuid import UUID
+from sqlalchemy import and_, desc
+from typing import List
 
 from ..database import get_db, set_tenant_context
 from ..auth import get_current_user
@@ -19,7 +18,6 @@ from ..schemas import (
     AnalyseRequestSchema,
     AnalyseResultResponse,
     AnalyseHistoryItemResponse,
-    PaginatedResponse,
     DocumentResponse
 )
 

@@ -1,6 +1,6 @@
 import pytest
 from uuid import uuid4
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from app.models import APIKey
 from app.security.api_keys import generate_api_key
 
@@ -82,7 +82,7 @@ async def test_revoke_api_key_audited(client, test_user, auth_token, api_key, db
     assert response.status_code == 200
     
     audit_log = db.query(AuditLog).filter(
-        AuditLog.action == "api_key.revoked",
+        AuditLog.action == "apikey.revoked",
         AuditLog.user_id == test_user.id
     ).first()
     

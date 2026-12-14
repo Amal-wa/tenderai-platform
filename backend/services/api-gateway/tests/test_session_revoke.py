@@ -52,10 +52,10 @@ async def test_revoke_session_not_found(client, test_user, auth_token):
 
 
 @pytest.mark.asyncio
-async def test_revoke_current_session(client, test_user, auth_token, auth_session):
-    """Cannot revoke the current session"""
+async def test_revoke_current_session(client, test_user, auth_token, auth_token_session):
+    """Cannot revoke the current session (the one bound to the token's jti)"""
     response = client.delete(
-        f"/api/v1/auth/sessions/{auth_session.id}",
+        f"/api/v1/auth/sessions/{auth_token_session.id}",
         headers={"Authorization": f"Bearer {auth_token}"}
     )
     

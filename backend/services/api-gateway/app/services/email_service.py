@@ -6,7 +6,7 @@ import os
 import logging
 import smtplib
 from typing import Tuple
-from datetime import datetime, timezone, timedelta
+from datetime import timedelta
 from abc import ABC, abstractmethod
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText

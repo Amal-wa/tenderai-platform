@@ -3,7 +3,6 @@
 # ==============================================================================
 
 
-import logging
 import signal
 import sys
 from datetime import timezone
