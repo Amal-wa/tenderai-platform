@@ -12,7 +12,7 @@ import redis
 from cryptography.fernet import Fernet
 import logging
 
-from app.auth import get_current_user, verify_password
+from app.auth import get_current_user
 from app.database import get_db
 from app.audit_service import log_action
 from app.core.ratelimit import get_client_ip, check_rate_limit

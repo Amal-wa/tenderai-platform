@@ -95,7 +95,7 @@ async def get_current_auth(
 #  API KEY PERMISSION CHECKING
 # ==============================================================================
 
-from typing import Callable
+from typing import Callable  # noqa: E402 — pas d'import circulaire : import placé en tête de sa section, il peut remonter en haut du fichier
 
 def require_permission(permission: str) -> Callable:
     """
@@ -150,8 +150,7 @@ def require_permission(permission: str) -> Callable:
 
 
 
-from ..core.ratelimit import check_rate_limit, get_client_ip
-from ..models import User
+from ..core.ratelimit import check_rate_limit, get_client_ip  # noqa: E402 — pas d'import circulaire : import placé en tête de sa section, il peut remonter en haut du fichier
 
 
 def _rate_limit_factory(max_attempts: int, window_minutes: int):

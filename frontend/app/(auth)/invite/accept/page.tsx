@@ -115,17 +115,17 @@ function AcceptInvitationInner(): JSX.Element {
               </div>
             </div>
             <h1 className="text-2xl font-semibold text-navy mb-3">
-              Lien d'invitation invalide
+              Lien d’invitation invalide
             </h1>
             <p className="text-sm text-gray-600 mb-8">
-              Le lien d'invitation a expiré ou est invalide. Veuillez contacter
+              Le lien d’invitation a expiré ou est invalide. Veuillez contacter
               votre administrateur pour une nouvelle invitation.
             </p>
             <button
               onClick={() => router.push('/auth/login')}
               className="w-full px-4 py-3 bg-navy text-cream rounded-xl font-medium hover:bg-navy/90 transition-colors"
             >
-              Retour à l'accueil
+              Retour à l’accueil
             </button>
           </div>
         </div>

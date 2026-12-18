@@ -14,7 +14,6 @@ from sqlalchemy.orm import Session
 
 from ..models import User, EmailJob, EmailJobType, EmailJobStatus, AuthSession
 from ..auth import get_password_hash
-from .email_service import get_email_service
 from ..audit_service import log_action
 
 logger = logging.getLogger(__name__)
@@ -140,7 +139,7 @@ def create_password_reset_email(
     """
     reset_link = f"{frontend_url}/auth/password-reset?token={reset_token}"
     
-    subject = f"TenderAI — Réinitialisez votre mot de passe"
+    subject = "TenderAI — Réinitialisez votre mot de passe"
     html_body = f"""
     <!DOCTYPE html>
     <html>

@@ -316,7 +316,7 @@ export default function TendersClient() {
       <header className="bg-white border-b border-[#E5E0D8] h-14 px-7 sticky top-0 z-20 flex items-center justify-between">
         <div>
           <p className="text-[11px] text-[#9B9590] font-medium">Mon espace</p>
-          <h1 className="font-heading text-[17px] font-bold text-[#0F1C35]">Mes Appels d'offres</h1>
+          <h1 className="font-heading text-[17px] font-bold text-[#0F1C35]">Mes Appels d’offres</h1>
         </div>
         <button className="flex items-center gap-2 bg-[#C4962A] text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-[#d4a93c] transition"
           onClick={() => fileInputRef.current?.click()}
@@ -549,7 +549,7 @@ export default function TendersClient() {
                 <table className="w-full">
                   <thead className="bg-[#F5F3EE] border-b border-[#E5E0D8]">
                     <tr className="text-xs font-semibold text-[#6B6560] uppercase">
-                      <th className="px-4 py-3 text-left">Appel d'offres</th>
+                      <th className="px-4 py-3 text-left">Appel d’offres</th>
                       <th className="px-4 py-3 text-left">Secteur</th>
                       <th className="px-4 py-3 text-left">Statut</th>
                       <th className="px-4 py-3 text-left">Conformité</th>

@@ -99,7 +99,7 @@ export default function ResultPanel({ result, loading, onExport, canExport }: Re
             <path d="M24 3l6 12h12l-9 8 3 12-12-7-12 7 3-12-9-8h12z" />
           </svg>
           <div style={{ fontSize: 13, fontWeight: 600, color: '#6B6560' }}>
-            Prêt pour l'analyse
+            Prêt pour l’analyse
           </div>
           <div style={{ fontSize: 11, color: '#6B6560', opacity: 0.7 }}>
             Sélectionnez un document et configurez votre analyse

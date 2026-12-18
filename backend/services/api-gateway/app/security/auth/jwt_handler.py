@@ -550,7 +550,7 @@ class JWTHandler:
             # Tentative 1 : clé courante
             logger.debug(f"[KEY DEBUG] Attempting verification with CURRENT key (algorithm={self.algorithm.value})")
             result = jwt.decode(token, self.verification_key, algorithms=[self.algorithm.value], options={"verify_exp": True})
-            logger.debug(f"[KEY DEBUG] ✅ Token verified with CURRENT key")
+            logger.debug("[KEY DEBUG] ✅ Token verified with CURRENT key")
             return result
         except JWTError as e:
             logger.debug(f"[KEY DEBUG] Current key verification failed: {str(e)[:100]}")

@@ -40,16 +40,15 @@ from .schemas import (
     UserUpdate, UserProfileResponse, UserProfileUpdate,
     DocumentCreate, DocumentResponse, DocumentDeleteResponse,
     DocumentStatsResponse, ComplianceReportResponse,
-    TokenResponse, AuthSessionResponse, SessionRevokeResponse, RegisterRequest, RegisterResponse,
+    AuthSessionResponse, SessionRevokeResponse, RegisterRequest, RegisterResponse,
     AuditLogResponse,
     NotificationResponse, AdminDashboardResponse, UserDashboardResponse,
     ErrorResponse, PaginatedResponse,
     PasswordResetRequest, PasswordResetConfirm, PasswordResetResponse, ChangePasswordRequest, ChangePasswordResponse,
-    UserInvitationRequest, AcceptInvitationRequest, AcceptInvitationResponse,
-    AnalyseStatsResponse, AnalyseRequestSchema, AnalyseResultResponse, AnalyseHistoryItemResponse
+    UserInvitationRequest, AcceptInvitationRequest, AcceptInvitationResponse
 )
 from .security import (
-    create_access_token, create_refresh_token, create_partial_token,
+    create_access_token, create_refresh_token,
 )
 from .security.cookies import set_auth_cookies, delete_auth_cookies, IS_PRODUCTION
 from .auth import (
@@ -63,7 +62,7 @@ from .database import get_db
 from .storage import minio_client
 from minio.error import S3Error
 from .audit_service import log_action
-from .core.ratelimit import check_rate_limit, get_client_ip, record_login_attempt
+from .core.ratelimit import get_client_ip, record_login_attempt
 from .core.dependencies import (
     RateLimitStrict, RateLimitNormal, RateLimitRefresh, 
     RateLimitEmailVerify, RateLimitResend
@@ -80,7 +79,6 @@ from .routers.api_keys import router as api_keys_router
 from .routers.scheduler import router as scheduler_router
 from .routers.email import router as email_router
 from .routers.analyse import router as analyse_router
-import json
 
 # Load environment variables
 load_dotenv("/app/.env")
@@ -733,7 +731,7 @@ async def check_email(
     
     # Query: SELECT COUNT(*) > 0 FROM users WHERE email = ? AND is_deleted = false
     exists = db.scalar(
-        select(exists_fn().where(User.email == email.lower(), User.is_deleted == False))
+        select(exists_fn().where(User.email == email.lower(), User.is_deleted == False))  # noqa: E712 — filtre SQLAlchemy : `== False/True` produit la condition SQL, `not x` ne le ferait pas
     )
     
     logger.debug(f"📧 Email check | email={email} | exists={bool(exists)}")
@@ -790,7 +788,7 @@ async def register(
     # ========================================================================
     # 1. VALIDATE EMAIL UNIQUENESS
     # ========================================================================
-    existing_user = db.query(User).filter(User.email == register_data.email, User.is_deleted == False).first()
+    existing_user = db.query(User).filter(User.email == register_data.email, User.is_deleted == False).first()  # noqa: E712 — filtre SQLAlchemy : `== False/True` produit la condition SQL, `not x` ne le ferait pas
     if existing_user:
         logger.warning(f"⚠️  Registration attempt with duplicate email: {register_data.email}")
         
@@ -2980,7 +2978,7 @@ async def upload_document(
     # Rate limiting enforced via dependencies=[Depends(RateLimitNormal)]
     # 10 requests/min per (IP, user email) pair
     # Prevents DoS via storage exhaustion and CPU exhaustion from processing.
-    ip_address = get_client_ip(request)
+    ip_address = get_client_ip(request)  # noqa: F841 — inutilisée : log_action recalcule l'IP ; à revoir dans le bloc sécurité
     
     ALLOWED_TYPES = [
         "application/pdf",
@@ -3513,7 +3511,7 @@ async def create_role(
     
     # ⏱️ RATE LIMITING: Rate limiting enforced via dependencies=[Depends(RateLimitNormal)]
     # 10 requests/minute/IP to prevent brute force role creation
-    ip_address = get_client_ip(request)
+    ip_address = get_client_ip(request)  # noqa: F841 — inutilisée : log_action recalcule l'IP ; à revoir dans le bloc sécurité
     
     existing = db.query(Role).filter(
         and_(Role.tenant_id == tenant_id, Role.name == role_data.name)
@@ -3671,7 +3669,7 @@ async def create_user_admin(
         raise HTTPException(status_code=403, detail="Accès refusé")
     
    
-    ip_address = get_client_ip(request)
+    ip_address = get_client_ip(request)  # noqa: F841 — inutilisée : log_action recalcule l'IP ; à revoir dans le bloc sécurité
     
     existing = db.query(User).filter(
         and_(User.tenant_id == tenant_id, User.email == user_data.email)
@@ -3793,7 +3791,7 @@ async def update_user(
         raise HTTPException(status_code=403, detail="Accès refusé")
     
    
-    ip_address = get_client_ip(request)
+    ip_address = get_client_ip(request)  # noqa: F841 — inutilisée : log_action recalcule l'IP ; à revoir dans le bloc sécurité
     
     if user_data.is_active is not None and not is_super_admin(current_user, db):
         raise HTTPException(
@@ -3946,7 +3944,7 @@ async def delete_user(
         raise HTTPException(status_code=403, detail="Accès refusé")
     
     
-    ip_address = get_client_ip(request)
+    ip_address = get_client_ip(request)  # noqa: F841 — inutilisée : log_action recalcule l'IP ; à revoir dans le bloc sécurité
     
     if not is_super_admin(current_user, db):
         raise HTTPException(
@@ -4042,7 +4040,6 @@ async def list_audit_logs(
     db: Session = Depends(get_db)
 ):
     from datetime import datetime as dt
-    from sqlalchemy.orm import joinedload
     
     if current_user.tenant_id != tenant_id:
         raise HTTPException(status_code=403, detail="Accès refusé")

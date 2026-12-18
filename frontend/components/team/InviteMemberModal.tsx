@@ -176,7 +176,7 @@ export default function InviteMemberModal({
                     Inviter un membre
                   </h2>
                   <p className="mt-1 text-xs text-gray-500">
-                    Un email d'invitation sera envoyé. Le lien expire dans 48h.
+                    Un email d’invitation sera envoyé. Le lien expire dans 48h.
                   </p>
                 </div>
                 <button

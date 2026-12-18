@@ -126,7 +126,7 @@ export default function DashboardMockup(): JSX.Element {
             {/* Header */}
             <div className="border-b border-cream-border px-6 py-4 flex items-center justify-between">
               <div>
-                <h3 className="font-heading font-bold text-sm text-navy">Appels d'offres</h3>
+                <h3 className="font-heading font-bold text-sm text-navy">Appels d’offres</h3>
                 <p className="text-xs text-muted">Tableau de bord · lundi 15 mars 2026</p>
               </div>
               <button className="bg-amber text-white text-xs font-semibold px-3 py-2 rounded-lg hover:bg-amber-light transition-colors">
@@ -152,7 +152,7 @@ export default function DashboardMockup(): JSX.Element {
               {/* Table section */}
               <div className="flex-1">
                 <div className="flex items-center justify-between mb-3">
-                  <h4 className="font-semibold text-sm text-navy">Derniers appels ('26)</h4>
+                  <h4 className="font-semibold text-sm text-navy">Derniers appels (’26)</h4>
                   <a href="#" className="text-xs font-semibold text-amber hover:underline">
                     Voir tout →
                   </a>

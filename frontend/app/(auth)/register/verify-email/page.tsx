@@ -133,7 +133,7 @@ function VerifyEmailInner(): JSX.Element {
 
                 <div className="space-y-3">
                   <p className="text-sm text-muted">
-                    Vous n'avez pas reçu le lien? Nous pouvons le renvoyer.
+                    Vous n’avez pas reçu le lien? Nous pouvons le renvoyer.
                   </p>
 
                   <button
@@ -174,7 +174,7 @@ function VerifyEmailInner(): JSX.Element {
 
                 <div className="space-y-3">
                   <p className="text-sm text-muted text-center">
-                    Cliquez le lien dans l'email pour continuer ou demandez un nouveau lien.
+                    Cliquez le lien dans l’email pour continuer ou demandez un nouveau lien.
                   </p>
 
                   <button

@@ -175,7 +175,7 @@ def _purge_expired_documents_job() -> None:
 
             # Trouver les documents à purger
             expired_docs = db.query(Document).filter(
-                Document.is_deleted == True,
+                Document.is_deleted == True,  # noqa: E712 — filtre SQLAlchemy : `== False/True` produit la condition SQL, `not x` ne le ferait pas
                 Document.purge_after.isnot(None),
                 Document.purge_after < now,
                 Document.purged_at.is_(None),

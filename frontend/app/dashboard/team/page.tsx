@@ -118,7 +118,7 @@ export default function TeamPage(): JSX.Element {
             Erreur de chargement
           </h2>
           <p className="mt-2 text-sm text-gray-600">
-            Une erreur est survenue lors de l'authentification. Veuillez réessayer.
+            Une erreur est survenue lors de l’authentification. Veuillez réessayer.
           </p>
           <button
             onClick={() => window.location.reload()}
@@ -147,7 +147,7 @@ export default function TeamPage(): JSX.Element {
             Accès réservé
           </h2>
           <p className="mt-2 text-sm text-gray-600">
-            Seuls les administrateurs peuvent gérer l'équipe.
+            Seuls les administrateurs peuvent gérer l’équipe.
           </p>
         </div>
       </div>
@@ -240,7 +240,7 @@ export default function TeamPage(): JSX.Element {
             Aucun membre trouvé
           </h3>
           <p className="mt-1 text-sm text-gray-600">
-            Commencez en invitant votre premier membre de l'équipe.
+            Commencez en invitant votre premier membre de l’équipe.
           </p>
         </div>
       ) : (
@@ -350,7 +350,7 @@ export default function TeamPage(): JSX.Element {
               Supprimer {confirmTarget.full_name} ?
             </h3>
             <p className="text-sm text-gray-600 mb-6">
-              Cette action est irréversible. Le membre perdra immédiatement l'accès à l'organisation.
+              Cette action est irréversible. Le membre perdra immédiatement l’accès à l’organisation.
             </p>
             <div className="flex gap-3 justify-end">
               <button

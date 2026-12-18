@@ -157,7 +157,7 @@ export default function AnalyseClient() {
       <div className="flex items-center justify-between px-6 py-3.5 bg-white border-b border-gray-200 flex-shrink-0">
         <div>
           <div className="text-xs text-gray-600">Mon espace · Analyse IA</div>
-          <h1 className="text-lg font-bold text-gray-900 mt-0.5">Analyse IA — Appels d'offres</h1>
+          <h1 className="text-lg font-bold text-gray-900 mt-0.5">Analyse IA — Appels d’offres</h1>
         </div>
         <button
           onClick={handleExport}

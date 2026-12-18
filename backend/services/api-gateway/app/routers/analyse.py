@@ -10,7 +10,7 @@ from typing import List
 from ..database import get_db, set_tenant_context
 from ..auth import get_current_user
 from ..core.middleware import ensure_tenant_context
-from ..models import User, ComplianceReport, Document
+from ..models import User, Document
 from ..audit_service import log_action
 from ..core.ratelimit import get_client_ip
 from ..schemas import (
@@ -77,9 +77,6 @@ async def get_analyse_stats(
     Récupère les statistiques d'analyse du mois/trimestre courant.
     Accessible par: superadmin, admin, manager, analyst
     """
-    
-    # Récupérer les rapports de conformité de l'utilisateur/tenant
-    total_reports = db.query(ComplianceReport).count()
     
     # Statistiques dummy pour le moment
     return AnalyseStatsResponse(

@@ -66,7 +66,7 @@ export default function HowItWorks(): JSX.Element {
           Comment ça marche
         </h2>
         <p className="text-base text-muted max-w-xl mx-auto mb-16">
-          Les étapes disponibles aujourd'hui. L'analyse IA des dossiers est en cours de développement.
+          Les étapes disponibles aujourd’hui. L’analyse IA des dossiers est en cours de développement.
         </p>
 
         <div className="relative grid grid-cols-1 md:grid-cols-3 gap-8">

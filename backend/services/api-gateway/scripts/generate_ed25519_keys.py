@@ -24,7 +24,6 @@ import os
 import sys
 import argparse
 import tempfile
-import shutil
 import stat
 from pathlib import Path
 from cryptography.hazmat.primitives.asymmetric import ed25519
@@ -151,15 +150,15 @@ def write_keys_to_files():
     private_file.write_text(private_pem)
     os.chmod(private_file, stat.S_IRUSR | stat.S_IWUSR)  # 600
     print(f"\n✅ Private key saved: {private_file}")
-    print(f"   Permissions: 600 (read/write for owner only)")
+    print("   Permissions: 600 (read/write for owner only)")
 
     # Save public key with 644 permissions
     public_file.write_text(public_pem)
     os.chmod(public_file, stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)  # 644
     print(f"✅ Public key saved:  {public_file}")
-    print(f"   Permissions: 644 (read/write for owner, read for others)")
+    print("   Permissions: 644 (read/write for owner, read for others)")
 
-    print(f"\n📝 Keys are ready for use!")
+    print("\n📝 Keys are ready for use!")
     print("=" * 80 + "\n")
 
     return 0

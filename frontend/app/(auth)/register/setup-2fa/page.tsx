@@ -325,7 +325,7 @@ export default function Setup2FAPage(): JSX.Element {
                     className="w-4 h-4 rounded border-cream-border text-amber focus:ring-amber cursor-pointer"
                   />
                   <label htmlFor="backup-confirmed" className="text-xs text-navy cursor-pointer flex-1">
-                    J'ai sauvegardé mes codes de secours en lieu sûr
+                    J’ai sauvegardé mes codes de secours en lieu sûr
                   </label>
                 </div>
 

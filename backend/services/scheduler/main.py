@@ -134,7 +134,7 @@ def handle_shutdown(signum, frame):
         import os
         if os.path.exists("/tmp/scheduler_running"):
             os.remove("/tmp/scheduler_running")
-    except:
+    except Exception:
         pass
     
     sys.exit(0)
@@ -160,7 +160,7 @@ def main():
     try:
         with open("/tmp/scheduler_running", "w") as f:
             f.write("1")
-    except:
+    except Exception:
         pass
     
     # Installer les gestionnaires de signaux

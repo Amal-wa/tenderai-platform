@@ -156,7 +156,7 @@ function TwoFASetupInner(): JSX.Element {
               <div>
                 <h1 className="text-2xl font-heading font-bold text-navy mb-2">Scannez le QR code</h1>
                 <p className="text-sm text-muted">
-                  Ouvrez Google Authenticator ou Authy, appuyez sur '+' et scannez ce code.
+                  Ouvrez Google Authenticator ou Authy, appuyez sur ’+’ et scannez ce code.
                 </p>
               </div>
 
@@ -197,7 +197,7 @@ function TwoFASetupInner(): JSX.Element {
                 disabled={isLoading || !qrCodeUrl}
                 className="w-full py-3 bg-amber text-white font-semibold rounded-xl hover:bg-amber-light transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                J'ai scanné le code →
+                J’ai scanné le code →
               </button>
             </div>
           )}
@@ -271,7 +271,7 @@ function TwoFASetupInner(): JSX.Element {
               <div>
                 <h1 className="text-2xl font-heading font-bold text-navy mb-2">Vos codes de secours</h1>
                 <p className="text-sm text-muted">
-                  Conservez ces codes en lieu sûr. Chaque code ne peut être utilisé qu'une seule fois.
+                  Conservez ces codes en lieu sûr. Chaque code ne peut être utilisé qu’une seule fois.
                 </p>
               </div>
 
@@ -323,7 +323,7 @@ function TwoFASetupInner(): JSX.Element {
                   className="mt-1 accent-amber"
                 />
                 <span className="text-sm text-navy">
-                  J'ai sauvegardé mes codes de secours en lieu sûr
+                  J’ai sauvegardé mes codes de secours en lieu sûr
                 </span>
               </label>
 

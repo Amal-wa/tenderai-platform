@@ -270,7 +270,7 @@ export default function AuditLogDashboard() {
     <div className="p-8 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-semibold text-gray-900">Journal d'audit</h1>
+          <h1 className="text-3xl font-semibold text-gray-900">Journal d’audit</h1>
           <p className="text-sm text-gray-600 mt-1">Suivi immuable des actions et modifications système</p>
         </div>
         <button
@@ -354,7 +354,7 @@ export default function AuditLogDashboard() {
             />
           </div>
           <div>
-            <label className="block text-xs text-gray-600 mb-1 font-medium">Jusqu'au</label>
+            <label className="block text-xs text-gray-600 mb-1 font-medium">Jusqu’au</label>
             <input
               type="date"
               value={until}
@@ -422,7 +422,7 @@ export default function AuditLogDashboard() {
               ) : logs.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-8 text-center text-gray-500">
-                    Aucun enregistrement d'audit trouvé
+                    Aucun enregistrement d’audit trouvé
                   </td>
                 </tr>
               ) : (
@@ -630,7 +630,7 @@ function DetailPanel({ log, onClose }: { log: AuditLogItem; onClose: () => void 
           {log.hash && (
             <div>
               <p className="text-xs font-medium text-gray-600 mb-2 uppercase tracking-wider">
-                Hash (chaîne d'intégrité)
+                Hash (chaîne d’intégrité)
               </p>
               <div className="bg-gray-50 border border-gray-200 rounded p-3 font-mono text-xs text-gray-600 break-all">
                 {log.hash}

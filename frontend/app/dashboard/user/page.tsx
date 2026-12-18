@@ -75,7 +75,7 @@ function Topbar({ userName, notificationCount, onSubmitClick }: TopbarProps): Re
     <header className="bg-white border-b border-[#E5E0D8] h-14 px-7 sticky top-0 z-20 flex items-center justify-between">
       <div>
         <p className="text-[11px] text-[#9B9590] font-medium">Mon espace</p>
-        <h1 className="font-heading text-[17px] font-bold text-[#0F1C35]">Mes Appels d'offres</h1>
+        <h1 className="font-heading text-[17px] font-bold text-[#0F1C35]">Mes Appels d’offres</h1>
       </div>
 
       <div className="flex gap-[10px] items-center">
@@ -435,7 +435,7 @@ export default function UserPage(): React.ReactElement {
             ) : (
               <div className="bg-white rounded-lg p-12 text-center border border-[#E5E0D8]">
                 <FileText size={48} className="mx-auto text-[#9B9590] opacity-40 mb-4" />
-                <p className="text-[#9B9590] font-medium">Aucun appel d'offres disponible</p>
+                <p className="text-[#9B9590] font-medium">Aucun appel d’offres disponible</p>
               </div>
             )}
           </>

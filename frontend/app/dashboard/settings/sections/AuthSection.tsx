@@ -136,7 +136,7 @@ export default function AuthSection({ onDirtyChange: _onDirtyChange }: { isDirty
                 2FA TOTP
               </div>
               <div className="text-xs mt-0.5" style={{ color: 'var(--color-text-secondary, #3A3530)' }}>
-                Application d'authentification (Google Authenticator, Authy)
+                Application d’authentification (Google Authenticator, Authy)
               </div>
             </div>
             <div className="w-8 h-4 rounded-full relative flex-shrink-0" style={{ backgroundColor: user?.totp_enabled ? 'var(--color-amber, #C4962A)' : 'var(--color-border-secondary, #E5E0D8)' }}>
@@ -251,7 +251,7 @@ export default function AuthSection({ onDirtyChange: _onDirtyChange }: { isDirty
                 className="flex-1 px-3 py-2 text-xs font-medium rounded text-white transition"
                 style={{ backgroundColor: 'var(--navy, #0F1C35)' }}
               >
-                J'ai sauvegardé les codes
+                J’ai sauvegardé les codes
               </button>
               <button
                 onClick={() => navigator.clipboard.writeText(newBackupCodes.join('\n'))}
@@ -271,7 +271,7 @@ export default function AuthSection({ onDirtyChange: _onDirtyChange }: { isDirty
           <div className="bg-white rounded-lg max-w-md w-full shadow-lg max-h-screen overflow-y-auto">
             <div className="p-6 border-b" style={{ borderColor: 'var(--color-border-tertiary, #E5E0D8)' }}>
               <h2 className="text-lg font-semibold" style={{ color: 'var(--color-text-primary, #0F1C35)' }}>
-                Activer l'authentification 2FA
+                Activer l’authentification 2FA
               </h2>
               <p className="text-sm mt-1" style={{ color: 'var(--color-text-secondary, #3A3530)' }}>
                 {isSettingUp && !setupQRCode ? 'Génération du QR code...' : 'Scannez ce code QR avec Google Authenticator ou Authy'}

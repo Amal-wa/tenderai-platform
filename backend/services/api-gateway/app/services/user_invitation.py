@@ -99,13 +99,13 @@ def verify_invite_token(redis_client: redis.Redis, token: str) -> Optional[Tuple
     value = redis_client.get(key)
     
     if not value:
-        logger.warning(f"⚠️ Invite token invalid or expired")
+        logger.warning("⚠️ Invite token invalid or expired")
         return None
     
     # Parse value
     parts = value.split("|")
     if len(parts) < 3:
-        logger.error(f"❌ Invalid invite token format")
+        logger.error("❌ Invalid invite token format")
         return None
     
     try:
@@ -335,12 +335,12 @@ def accept_user_invitation(
         return False, "Service temporarily unavailable", None
     
     try:
-        from ..models import Tenant, Role
+        from ..models import Role
         
         # Verify token
         result = verify_invite_token(redis_client, token)
         if not result:
-            logger.warning(f"⚠️ Invalid invitation token")
+            logger.warning("⚠️ Invalid invitation token")
             return False, "Invalid or expired invitation token", None
         
         inviter_id, recipient_email, role_name = result

@@ -20,7 +20,7 @@ export default function HeroSection(): JSX.Element {
 
             {/* Title */}
             <h1 className="font-heading text-5xl font-bold leading-tight text-navy mb-5 animate-fade-up">
-              Gérez vos appels d'offres
+              Gérez vos appels d’offres
               <br />
               <em className="italic text-amber">en équipe, en sécurité.</em>
             </h1>
@@ -28,7 +28,7 @@ export default function HeroSection(): JSX.Element {
             {/* Subtitle */}
             <p className="text-lg text-gray-500 max-w-sm mb-9 leading-relaxed animate-fade-up">
               Espace de travail par organisation : dépôt de documents, gestion
-              d'équipe par rôles, 2FA et journal d'audit. L'analyse IA des
+              d’équipe par rôles, 2FA et journal d’audit. L’analyse IA des
               dossiers est en cours de développement.
             </p>
 

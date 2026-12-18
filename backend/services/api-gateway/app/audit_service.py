@@ -13,7 +13,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-from .models import AuditLog
+from .models import AuditLog  # noqa: E402 — pas d'import circulaire : import placé en tête de sa section, il peut remonter en haut du fichier
 
 
 def get_previous_audit_hash(db: Session) -> str:

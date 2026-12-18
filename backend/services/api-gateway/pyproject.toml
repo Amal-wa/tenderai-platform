@@ -42,3 +42,8 @@ httpx = "^0.27.0"
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
+
+[tool.ruff.lint.per-file-ignores]
+# Le garde-fou tenderai_test / Redis /1 doit s'exécuter AVANT tout import de
+# `app` (app.database se connecte dès l'import) : E402 voulu dans ce seul fichier.
+"tests/conftest.py" = ["E402"]

@@ -70,13 +70,13 @@ export default function ConfigPanel({
         </div>
         <div>
           <div className="text-xs font-bold text-gray-900">Configuration</div>
-          <div className="text-xs text-gray-600 mt-0.5">Personnalisez l'analyse</div>
+          <div className="text-xs text-gray-600 mt-0.5">Personnalisez l’analyse</div>
         </div>
       </div>
 
       <div className="flex-1 overflow-y-auto space-y-4">
         <div>
-          <div style={{ fontSize: 11, fontWeight: 700, color: '#6B6560', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 8, marginTop: 16 }}>Type d'analyse</div>
+          <div style={{ fontSize: 11, fontWeight: 700, color: '#6B6560', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 8, marginTop: 16 }}>Type d’analyse</div>
           <div className="grid grid-cols-2 gap-1.5">
             {types.map((type) => (
               <button
@@ -219,7 +219,7 @@ export default function ConfigPanel({
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5">
               <path d="M7 1l1.5 4H13l-3.5 2.5 1.5 4L7 9.5 3 11.5l1.5-4L1 5h4.5z" />
             </svg>
-            Lancer l'analyse IA
+            Lancer l’analyse IA
           </>
         )}
       </button>

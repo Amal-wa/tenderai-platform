@@ -116,7 +116,7 @@ export default function Step2Form({
         {/* Organization name */}
         <div>
           <label htmlFor="orgName" className="block text-xs font-semibold text-navy mb-1.5">
-            Nom de l'organisation
+            Nom de l’organisation
           </label>
           <div className="relative">
             <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted pointer-events-none" />
@@ -148,7 +148,7 @@ export default function Step2Form({
         {/* Sector combobox */}
         <div>
           <label className="block text-xs font-semibold text-navy mb-1.5">
-            Secteur d'activité
+            Secteur d’activité
           </label>
           <div className="relative">
             <button
@@ -221,7 +221,7 @@ export default function Step2Form({
         {/* Organization size — pill buttons */}
         <div>
           <label className="block text-xs font-semibold text-navy mb-2">
-            Taille de l'organisation
+            Taille de l’organisation
           </label>
           <div className="flex flex-wrap gap-2">
             {SIZES.map((size) => (
@@ -250,7 +250,7 @@ export default function Step2Form({
         {/* Portals — checkbox grid */}
         <div>
           <label className="block text-xs font-semibold text-navy mb-2">
-            Portails d'appels d'offres utilisés
+            Portails d’appels d’offres utilisés
           </label>
           <div className="grid grid-cols-2 gap-3">
             {PORTALS.map((portal) => (

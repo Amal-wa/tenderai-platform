@@ -119,7 +119,7 @@ useEffect(() => {
               Clés API
             </div>
             <div className="text-xs mt-0.5" style={{ color: 'var(--color-text-secondary, #3A3530)' }}>
-              Gérez vos clés d'accès à l'API TenderAI
+              Gérez vos clés d’accès à l’API TenderAI
             </div>
           </div>
           <button
@@ -237,7 +237,7 @@ useEffect(() => {
             Permissions disponibles
           </div>
           <div className="text-xs mt-0.5" style={{ color: 'var(--color-text-secondary, #3A3530)' }}>
-            Ces permissions contrôlent l'accès API de votre clé
+            Ces permissions contrôlent l’accès API de votre clé
           </div>
         </div>
 

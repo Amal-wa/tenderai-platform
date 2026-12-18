@@ -189,7 +189,7 @@ export default function Step1Form({
           {/* Domain match notification */}
           {domainMatch && !exists && !emailCheckError && (
             <div className="mt-2 p-3 bg-amber/10 border border-amber/20 rounded-lg text-xs text-amber">
-              Domaine <strong>{domainMatch.orgName}</strong> détecté — organisation pré-remplie à l'étape suivante
+              Domaine <strong>{domainMatch.orgName}</strong> détecté — organisation pré-remplie à l’étape suivante
             </div>
           )}
 

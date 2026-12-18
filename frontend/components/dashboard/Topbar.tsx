@@ -10,7 +10,7 @@ export default function Topbar(): React.ReactElement {
           Mon espace · Analyse IA
         </p>
         <h1 className="font-heading text-[18px] font-bold text-[var(--navy)]">
-          Vue d'ensemble
+          Vue d’ensemble
         </h1>
       </div>
 
