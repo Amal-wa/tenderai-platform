@@ -1,0 +1,168 @@
+# Intégration continue de TenderAI.
+# Actions épinglées par SHA de commit, images Docker par digest, permissions minimales.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-tests:
+    name: pytest (api-gateway)
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        # pgvector/pgvector:pg15, épinglée par digest. Base jetable du job,
+        # jamais exposée hors du runner : authentification « trust », sans mot de passe.
+        image: pgvector/pgvector@sha256:a5d6858530e7969de86f546e075b1abb7fb875d002a7b3053154576ab7811a1a
+        env:
+          POSTGRES_DB: tenderai_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        # redis:7, épinglée par digest.
+        image: redis@sha256:6b645a37f49b0546582468706b32e71a8b7fbb5ba4583d0f9e27a8004716b738
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    defaults:
+      run:
+        working-directory: backend/services/api-gateway
+    env:
+      # Garde-fous de tests/conftest.py : base « tenderai_test » et Redis « /1 » obligatoires.
+      DATABASE_URL: postgresql+psycopg://postgres@localhost:5432/tenderai_test
+      REDIS_URL: redis://localhost:6379/1
+      APP_ENV: test
+      ED25519_KEY_PATH: /tmp/tenderai-test-keys
+      MINIO_ENDPOINT: localhost:9000
+      MINIO_BUCKET_NAME: tenderai-documents
+      MINIO_SECURE: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Installer libmagic (python-magic)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libmagic1
+      - name: Générer les secrets éphémères du job
+        # Rien n'est stocké dans le dépôt ni dans les secrets GitHub : tout est jetable.
+        run: |
+          minio_password="$(openssl rand -hex 24)"
+          echo "::add-mask::${minio_password}"
+          {
+            echo "SECRET_ENCRYPTION_KEY=$(openssl rand -base64 32 | tr '+/' '-_')"
+            echo "MINIO_ROOT_USER=tenderai-ci"
+            echo "MINIO_ROOT_PASSWORD=${minio_password}"
+          } >> "$GITHUB_ENV"
+          openssl genpkey -algorithm ed25519 -out /tmp/ed25519.pem
+          {
+            echo "ED25519_PRIVATE_KEY<<PEM_EOF"
+            cat /tmp/ed25519.pem
+            echo "PEM_EOF"
+            echo "ED25519_PUBLIC_KEY<<PEM_EOF"
+            openssl pkey -in /tmp/ed25519.pem -pubout
+            echo "PEM_EOF"
+          } >> "$GITHUB_ENV"
+          rm -f /tmp/ed25519.pem
+      - name: Démarrer MinIO (l'API crée son bucket au démarrage)
+        # Image Chainguard épinglée par digest (MinIO est archivé depuis avril 2026).
+        run: |
+          docker run -d --name minio -p 9000:9000 \
+            -e MINIO_ROOT_USER -e MINIO_ROOT_PASSWORD \
+            cgr.dev/chainguard/minio@sha256:8f5871e8b468f4495c6c25abd7823e8b41dd8e74eb3c6befc0447a22bcb24ad5 \
+            server /data
+          for _ in $(seq 1 30); do
+            curl -fsS http://localhost:9000/minio/health/live && exit 0
+            sleep 2
+          done
+          docker logs minio
+          exit 1
+      - name: Créer /app (chemin codé en dur par jwt_handler)
+        # app/security/auth/jwt_handler.py écrit les clés RS256/HS256 générées dans
+        # /app/.env, chemin codé en dur (celui de l'image Docker de l'API). Contournement
+        # de CI, sans modifier le code : voir README, Limites connues.
+        run: sudo install -d -o "$(id -u)" -g "$(id -g)" /app
+      - name: Activer l'extension pgvector
+        run: docker exec "${{ job.services.postgres.id }}" psql -U postgres -d tenderai_test -c "CREATE EXTENSION IF NOT EXISTS vector"
+      - name: Installer Poetry
+        run: pipx install poetry==2.4.1
+      - name: Installer les dépendances
+        run: poetry install --no-root --no-interaction
+      - name: Lancer pytest
+        # Les 5 tests du bug connu (dependencies.py:77) sont marqués xfail(strict=True).
+        run: poetry run python -m pytest -q -rxX
+
+  ruff:
+    name: ruff
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Installer ruff
+        run: pipx install ruff==0.15.8
+      - name: Lancer ruff
+        run: ruff check .
+
+  frontend:
+    name: frontend (tsc + ESLint + build)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Installer les dépendances
+        run: npm ci
+      - name: Vérifier les types
+        run: npx tsc --noEmit
+      - name: Lancer ESLint
+        run: npm run lint
+      - name: Construire
+        run: npm run build
+
+  gitleaks:
+    name: Gitleaks (historique complet)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Lancer Gitleaks
+        # zricethezav/gitleaks:v8.30.1, épinglée par digest. Faux positifs documentés
+        # dans .gitleaks.toml. safe.directory : le dépôt monté n'appartient pas à
+        # l'utilisateur du conteneur.
+        run: >-
+          docker run --rm -v "$PWD:/repo"
+          -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo
+          zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git /repo --config /repo/.gitleaks.toml --redact --no-banner --exit-code 1

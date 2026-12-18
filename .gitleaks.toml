@@ -1,0 +1,12 @@
+# Configuration Gitleaks : règles par défaut + faux positifs documentés.
+# Chaque exception exige le chemin ET le contenu exact de la ligne.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Faux positif : en-tête PEM construit autour d'une variable d'environnement (aucune clé)."
+condition = "AND"
+regexTarget = "line"
+paths = ['''^backend/services/api-gateway/app/auth\.py$''']
+regexes = ['''-----BEGIN PRIVATE KEY-----\\n\{private_key_env\}\\n-----END PRIVATE KEY-----''']
