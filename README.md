@@ -89,8 +89,15 @@ docker compose ps
 | API (Swagger, hors production) | http://localhost:8000/api/docs |
 | Console MinIO | http://127.0.0.1:9001 |
 | Vault (mode dev) | http://127.0.0.1:8200 |
+| Mailpit (e-mails de dev) | http://127.0.0.1:8025 |
 
-PostgreSQL (port 5433), Redis (6379), MinIO et Vault ne sont publiés que sur `127.0.0.1`.
+Tous les ports (API, PostgreSQL 5433, Redis 6379, MinIO, Vault, Mailpit) ne sont publiés que sur
+`127.0.0.1`.
+
+**E-mails** : le service `mailpit` capture tous les e-mails (vérification d'adresse, invitations,
+mot de passe oublié) ; rien ne part vers Internet. Après une inscription, ouvrez
+http://127.0.0.1:8025 : l'e-mail de vérification y arrive en 30 secondes au plus (rythme du
+scheduler), et son lien valide l'adresse via le frontend local.
 
 Les migrations Alembic s'exécutent au démarrage du conteneur `api-gateway`.
 
@@ -134,8 +141,14 @@ Frontend, depuis `frontend/` :
 
 ```powershell
 npx tsc --noEmit
+npm run lint
 npm run build
 ```
+
+**Intégration continue** : [`.github/workflows/ci.yml`](.github/workflows/ci.yml) lance pytest avec
+PostgreSQL et Redis (mêmes garde-fous `tenderai_test` et Redis `/1`), ruff, `tsc` + ESLint + build
+du frontend, et Gitleaks sur tout l'historique. Actions épinglées par SHA, images par digest,
+permissions en lecture seule.
 
 ---
 
@@ -156,7 +169,7 @@ npm run build
 
 ```
 frontend/                         Next.js : pages (app/), composants, hooks, client API (lib/api.ts)
-backend/infra/docker-compose.yml  PostgreSQL, Redis, MinIO, Vault, API, scheduler
+backend/infra/docker-compose.yml  PostgreSQL, Redis, MinIO, Vault, Mailpit, API, scheduler
 backend/services/api-gateway/     API FastAPI : app/, alembic/versions/, tests/
 backend/services/scheduler/       Service APScheduler qui appelle les endpoints internes de l'API
 ```
@@ -180,14 +193,24 @@ backend/services/scheduler/       Service APScheduler qui appelle les endpoints 
 - **MinIO est archivé depuis avril 2026** et `quay.io/minio/minio` n'est plus téléchargeable. Le
   compose utilise donc l'image maintenue par Chainguard, épinglée par digest. Ses mises à jour se
   font à la main, en changeant ce digest.
-- **Les tests backend échouent à la création du schéma de test** : dans 9 modèles SQLAlchemy, les
-  valeurs par défaut JSONB sont écrites en chaîne (`server_default="'{}'::jsonb"`) au lieu de
-  `sa.text(...)`. `Base.metadata.create_all()` les met donc deux fois entre guillemets. Les
-  migrations Alembic, elles, ne sont pas touchées.
+- **Limitation de débit inopérante hors connexion.** `RateLimitNormal` et `RateLimitStrict`
+  ([`core/dependencies.py`](backend/services/api-gateway/app/core/dependencies.py),
+  [`core/ratelimit.py`](backend/services/api-gateway/app/core/ratelimit.py)) ne comptent que les
+  échecs de connexion : sur le dépôt de documents, les rôles et les utilisateurs, la limite annoncée
+  ne se déclenche jamais. L'IP y est aussi passée à la place de l'e-mail.
+- **Bug connu dans `get_current_auth`** ([`core/dependencies.py`](backend/services/api-gateway/app/core/dependencies.py),
+  ligne 77) : `get_current_user(db=db)` est appelé sans l'argument `request`, d'où un `TypeError`.
+  Aucune route ne l'utilise ; les 5 tests concernés sont marqués `xfail(strict=True)`.
+- **RBAC : repli statique non branché** ([`core/permissions.py`](backend/services/api-gateway/app/core/permissions.py)).
+  Quand le rôle existe en base sans la permission demandée, `check_permission` refuse sans consulter
+  `ROLE_PERMISSIONS`. Brancher ce repli élargirait les accès : c'est une décision à prendre.
+- **Chemin `/app/.env` codé en dur** dans [`jwt_handler.py`](backend/services/api-gateway/app/security/auth/jwt_handler.py) :
+  les clés RS256/HS256 générées en secours y sont écrites, ce qui échoue hors de l'image Docker de
+  l'API (la CI crée ce dossier pour contourner le problème).
 - **Le choix d'offre est enregistré sur l'organisation sans effet** : aucune facturation, aucune limite.
 - **`app/main.py` est monolithique** (environ 4 600 lignes).
-- **Couverture de tests partielle** : les tests backend exigent une base PostgreSQL active, le
-  frontend n'a pas de lanceur de tests, et il n'y a pas d'intégration continue.
+- **Couverture de tests partielle** : les tests backend exigent une base PostgreSQL active et le
+  frontend n'a pas de lanceur de tests ; il n'y a pas encore de scan de dépendances.
 
 ---
 

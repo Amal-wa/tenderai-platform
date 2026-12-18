@@ -165,7 +165,7 @@ def check_permission(
         return _check_static_permission(getattr(user, "role_name", None), permission)
 
     permissions = role.permissions or []
-    role_name = role.name
+    role_name = role.name  # noqa: F841 — inutilisée : repli statique non branché, décision en attente (README, Limites connues)
 
     if "admin.all" in permissions or "*" in permissions:
         return True

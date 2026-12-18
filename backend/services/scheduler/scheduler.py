@@ -113,13 +113,6 @@ def _cleanup_orphaned_sessions_job() -> None:
         try:
             cutoff_time = datetime.now(tz.utc) - timedelta(hours=24)
 
-            # Compter les sessions avant suppression (pour log)
-            count_before = db.query(AuthSession).filter(
-                AuthSession.revoked_at.isnot(None),
-                AuthSession.last_used_at.is_(None),
-                AuthSession.expires_at < cutoff_time,
-            ).count()
-
             # Supprimer les sessions orphelines
             deleted = db.query(AuthSession).filter(
                 AuthSession.revoked_at.isnot(None),

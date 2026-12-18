@@ -87,6 +87,7 @@ $hexSecrets = @{
     'MINIO_ROOT_PASSWORD' = 24
     'VAULT_TOKEN'         = 24
     'SCHEDULER_SECRET'    = 32
+    'SMTP_PASSWORD'       = 24
 }
 foreach ($name in $hexSecrets.Keys) {
     if (Test-Missing $name) {
@@ -115,8 +116,22 @@ if ((Test-Missing 'ED25519_PRIVATE_KEY') -or (Test-Missing 'ED25519_PUBLIC_KEY')
     $generated += 'ED25519_PRIVATE_KEY', 'ED25519_PUBLIC_KEY'
 } else { $kept += 'ED25519_PRIVATE_KEY', 'ED25519_PUBLIC_KEY' }
 
+# Valeurs par défaut NON secrètes de .env.example (ex. SMTP_HOST=mailpit) :
+# recopiées seulement si la variable manque dans .env, jamais écrasées.
+$defaults = @()
+foreach ($line in Get-Content $examplePath) {
+    if ($line -match '^([A-Z0-9_]+)=(.+)$') {
+        $name = $Matches[1]
+        if (Test-Missing $name) {
+            Set-EnvValue $name $Matches[2].Trim()
+            $defaults += $name
+        }
+    }
+}
+
 Set-Content -Path $envPath -Value $script:lines -Encoding ascii
 
 if ($generated.Count -gt 0) { Write-Host ("Générées : " + ($generated -join ', ')) }
+if ($defaults.Count -gt 0) { Write-Host ("Ajoutées depuis .env.example : " + ($defaults -join ', ')) }
 if ($kept.Count -gt 0) { Write-Host ("Conservées : " + ($kept -join ', ')) }
 Write-Host "backend/infra/.env est prêt. Aucune valeur n'a été affichée."

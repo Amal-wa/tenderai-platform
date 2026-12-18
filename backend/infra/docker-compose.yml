@@ -61,6 +61,22 @@ services:
     networks:
       - tenderai_net
 
+  mailpit:
+    # SMTP de développement : capture tous les e-mails (vérification, invitations,
+    # mot de passe oublié) ; rien ne part vers Internet. Interface web :
+    # http://127.0.0.1:8025. Le port SMTP 1025 reste interne au réseau Docker.
+    image: axllent/mailpit@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721  # v1.35.1
+    container_name: tenderai-mailpit
+    environment:
+      # L'API s'authentifie toujours (server.login) : Mailpit accepte tout
+      # identifiant, sans TLS. Réglage réservé au développement.
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+    ports:
+      - "127.0.0.1:8025:8025"
+    networks:
+      - tenderai_net
+
   tenderai-vault:
     image: hashicorp/vault:1.20.2
     container_name: tenderai-vault
@@ -118,12 +134,14 @@ services:
       USE_VAULT: "false"
       PYTHONPATH: /app
       TRUSTED_PROXIES: "127.0.0.1,::1,172.17.0.1"
-      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
-      SMTP_PORT: ${SMTP_PORT:-587}
+      # E-mails : Mailpit par défaut (voir .env.example) ; liens des e-mails vers le frontend local.
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_FROM: ${SMTP_FROM:-}
-      SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
+      SMTP_USE_TLS: ${SMTP_USE_TLS:-false}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
       SCHEDULER_SECRET: ${SCHEDULER_SECRET:?Définissez SCHEDULER_SECRET dans backend/infra/.env (init-env.ps1)}
     depends_on:
       tenderai-postgres:
@@ -131,6 +149,8 @@ services:
       redis:
         condition: service_healthy
       minio:
+        condition: service_started
+      mailpit:
         condition: service_started
     volumes:
       - ../services/api-gateway:/app
